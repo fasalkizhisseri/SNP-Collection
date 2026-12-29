@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8">
+<title>വാടക കളക്ഷൻ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#00a86b">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eefaf3);--mute:light-dark(#4d5a53,#a4bbaf);--line:light-dark(#d5dcd8,#234234);--em:light-dark(#00a86b,#007a4d);--emi:light-dark(#000,#fff);--pk:light-dark(#ffd6e0,#4a1f2c);--pki:light-dark(#1a0a0f,#ffe6ec);--fld:light-dark(#fff,#0b2419);--warn:light-dark(#a3123a,#ff9db4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Malayalam","Noto Sans Malayalam",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:20px;font-weight:800}h2,summary{font-size:22px;line-height:1.3;font-weight:800}
+.band{padding:18px max(4vw,16px)}.in{max-width:760px;margin:auto}
+button,input{font:inherit;color:inherit;border-radius:8px}
+button{min-height:44px;padding:6px 14px;border:1.5px solid currentColor;background:none;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45}
+input{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--mute);background:var(--fld);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+label{display:block;font-weight:600}.num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#top{background:var(--em);color:var(--emi)}#top .row{justify-content:space-between}
+#days{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin:12px 0}#days button{padding:0;font-size:24px;line-height:1}
+#sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#total{font-size:clamp(40px,12vw,56px);font-weight:800;line-height:1.05}#state{font-size:14px;font-weight:600}
+#old{background:var(--pk);color:var(--pki);padding:8px 12px;border-radius:8px;margin-top:10px;font-weight:600}
+#add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#add input{font-size:24px;font-weight:600;min-height:58px}#add button,#hint{grid-column:1/-1}#add button{min-height:56px;font-size:19px}
+#hint{min-height:24px;color:var(--mute)}#hint.w{color:var(--warn);font-weight:600}
+#lh{display:flex;justify-content:space-between;align-items:center;gap:12px}#lh input{max-width:190px}
+#list,#pick{list-style:none;margin:10px 0 0;padding:0}
+#list button{width:100%;display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;font-size:18px}
+#list small{color:var(--mute);font-weight:400;font-size:14px}#none{padding:18px 0;color:var(--mute)}#more{margin-top:12px}
+#xl{background:var(--pk);color:var(--pki)}#pick{margin:12px 0}
+#pick label{display:grid;grid-template-columns:28px 7em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font-weight:400}
+#pick input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--em)}
+summary{cursor:pointer;min-height:44px}details form{display:grid;gap:12px;margin:10px 0}
+dialog{width:min(420px,calc(100% - 32px));border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}dialog .row{justify-content:space-between}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+</style></head><body>
+<header id="top" class="band"><div class="in">
+<div class="row"><h1>വാടക കളക്ഷൻ</h1><span id="state" role="status"></span></div>
+<div id="days"><button id="prev" aria-label="തലേ ദിവസം">‹</button><input id="day" type="date" aria-label="തീയതി"><button id="next" aria-label="അടുത്ത ദിവസം">›</button></div>
+<div id="sum"><span id="total" class="num">₹0</span><b id="count"></b></div>
+<p id="old" hidden>ഇത് ഇന്നത്തെ തീയതിയല്ല. <button id="today">ഇന്നത്തേക്ക്</button></p>
+</div></header>
+<main>
+<section class="band"><form id="add" class="in" autocomplete="off">
+<label>അക്കൗണ്ട് നമ്പർ<input id="acc" class="num" inputmode="numeric" maxlength="5" enterkeyhint="next"></label>
+<label>തുക (₹)<input id="amt" class="num" inputmode="numeric" maxlength="7" enterkeyhint="done"></label>
+<p id="hint" role="status"></p><button class="solid">ചേർക്കുക</button>
+</form></section>
+<section class="band" style="padding-top:0"><div class="in">
+<div id="lh"><h2>എൻട്രികൾ</h2><input id="find" inputmode="numeric" placeholder="നമ്പർ തിരയുക" aria-label="നമ്പർ തിരയുക"></div>
+<ol id="list" class="num"></ol><p id="none"></p><button id="more" hidden>എല്ലാം കാണിക്കുക</button>
+</div></section>
+<section id="xl" class="band"><div class="in">
+<h2>എക്സൽ</h2><p id="mon"></p><ul id="pick" class="num"></ul>
+<button id="save" class="solid">എക്സൽ ഡൗൺലോഡ്</button>
+</div></section>
+<section class="band"><details id="set" class="in"><summary>സെറ്റിങ്സ്</summary>
+<p style="margin-top:10px"><b>പഴയ എക്സൽ ചേർക്കുക</b><br>എൻട്രി ഇല്ലാത്ത ദിവസങ്ങൾ മാത്രം ചേരും. ഒരു ഫോണിൽ ചെയ്താൽ മതി.</p>
+<input id="file" type="file" accept=".xlsx" aria-label="എക്സൽ ഫയൽ" style="margin:8px 0"><p id="fmsg" role="status"></p>
+<form id="conn" autocomplete="off"><p style="margin-top:14px"><b>രണ്ടു ഫോണും ഒന്നിപ്പിക്കാൻ</b></p>
+<label>Google Script ലിങ്ക്<input id="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>രഹസ്യ കോഡ്<input id="key"></label>
+<div class="row"><button class="solid">കണക്റ്റ് ചെയ്യുക</button><button type="button" id="share" hidden>മറ്റേ ഫോണിലേക്കുള്ള ലിങ്ക്</button></div>
+<p id="cmsg" role="status"></p></form>
+</details></section>
+</main>
+<dialog id="dlg"><form id="ed"><h2>എൻട്രി തിരുത്തുക</h2>
+<label>അക്കൗണ്ട് നമ്പർ<input id="eacc" class="num" inputmode="numeric" maxlength="5"></label>
+<label>തുക (₹)<input id="eamt" class="num" inputmode="numeric" maxlength="7"></label><p id="emsg" role="alert"></p>
+<div class="row"><button type="button" id="del" style="color:var(--warn)">ഒഴിവാക്കുക</button><span class="row"><button type="button" id="cancel">വേണ്ട</button><button class="solid">സേവ്</button></span></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">തിരികെ</button></div>
+<script>
+// makeXlsx([{date:'2026-12-25', rows:[[account, amount], ...]}, ...]) -> Uint8Array
+// Sheet "Rent Collection": one Date | Account No | Amount block per day, side by side, total under each.
+function makeXlsx(days){
+  const col=n=>{let s='';for(n++;n;n=(n-1)/26|0)s=String.fromCharCode(65+(n-1)%26)+s;return s};
+  const serial=d=>{const[y,m,x]=d.split('-').map(Number);return Date.UTC(y,m-1,x)/864e5+25569};
+  const max=Math.max(...days.map(d=>d.rows.length))+3, R=Array.from({length:max},()=>[]);
+  let cols='';
+  days.forEach(({date,rows},k)=>{
+    const c=k*4,[A,B,C]=[col(c),col(c+1),col(c+2)],n=rows.length,sd=serial(date);
+    cols+=`<col min="${c+1}" max="${c+1}" width="14" customWidth="1"/><col min="${c+2}" max="${c+2}" width="13" customWidth="1"/><col min="${c+3}" max="${c+3}" width="14" customWidth="1"/><col min="${c+4}" max="${c+4}" width="3.2" customWidth="1"/>`;
+    [[A,'Date',1],[B,'Account No',1],[C,'Amount (₹)',2]].forEach(([L,t,s])=>R[0].push(`<c r="${L}1" s="${s}" t="inlineStr"><is><t>${t}</t></is></c>`));
+    rows.forEach(([a,m],i)=>{const r=i+2;R[i+1].push(`<c r="${A+r}" s="3"><v>${sd}</v></c><c r="${B+r}" s="4"><v>${a}</v></c><c r="${C+r}" s="5"><v>${m}</v></c>`)});
+    const t=n+3;R[t-1].push(`<c r="${C+t}" s="6"><f>SUM(${C}2:${C}${n+1})</f><v>${rows.reduce((s,x)=>s+x[1],0)}</v></c>`);
+  });
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
+  const b='<left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/>';
+  const xf=(n,f,l,bd,h)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="${bd}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}"/></xf>`;
+  const F={
+  '[Content_Types].xml':`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+  '_rels/.rels':`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+  'xl/workbook.xml':`<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="Rent Collection" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+  'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
+  'xl/styles.xml':`<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mm\\-yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${b}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(0,1,2,1,'center')+xf(3,1,2,1,'right')+xf(164,0,0,1,'center')+xf(0,0,0,1,'center')+xf(3,0,0,1,'right')+xf(3,2,3,1,'right')}</cellXfs></styleSheet>`,
+  'xl/worksheets/sheet1.xml':`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${R.map((c,i)=>c.length?`<row r="${i+1}">${c.join('')}</row>`:'').join('')}</sheetData></worksheet>`};
+  // plain (stored) zip
+  const T=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n});
+  const crc=u=>{let c=-1;for(const x of u)c=T[(c^x)&255]^c>>>8;return ~c>>>0};
+  const enc=new TextEncoder,parts=[],dir=[];let pos=0;
+  const head=(sig,f)=>{const v=new DataView(new ArrayBuffer(f.reduce((s,x)=>s+x[0],4)));v.setUint32(0,sig,true);let p=4;for(const[z,x]of f){z===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=z}return new Uint8Array(v.buffer)};
+  for(const[name,x]of Object.entries(F)){
+    const n=enc.encode(name),u=enc.encode(H+x),c=crc(u),k=[[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,u.length],[4,u.length],[2,n.length],[2,0]];
+    parts.push(head(0x04034b50,k),n,u);dir.push(head(0x02014b50,[[2,20],...k,[2,0],[2,0],[2,0],[4,0],[4,pos]]),n);pos+=30+n.length+u.length;
+  }
+  const dl=dir.reduce((s,x)=>s+x.length,0),N=dir.length/2;
+  const o=[...parts,...dir,head(0x06054b50,[[2,0],[2,0],[2,N],[2,N],[4,dl],[4,pos],[2,0]])],out=new Uint8Array(o.reduce((s,x)=>s+x.length,0));
+  let q=0;for(const x of o){out.set(x,q);q+=x.length}return out;
+}
+// readXlsx(ArrayBuffer) -> {'2026-12-25':[[account,amount],...]} from "Date | Account No | Amount" blocks on the first sheet
+async function readXlsx(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder;let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw 0;
+  const files={};let p=v.getUint32(e+16,true);
+  for(let n=v.getUint16(e+10,true);n--;){const l=v.getUint16(p+28,true);files[td.decode(u.subarray(p+46,p+46+l))]=[v.getUint16(p+10,true),v.getUint32(p+20,true),v.getUint32(p+42,true)];p+=46+l+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  const xml=async n=>{if(!files[n])return null;const[m,z,o]=files[n],s=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true),b=new Blob([u.subarray(s,s+z)]);
+    return new DOMParser().parseFromString(await new Response(m?b.stream().pipeThrough(new DecompressionStream('deflate-raw')):b).text(),'text/xml')};
+  const text=x=>[...x.getElementsByTagName('t')].map(t=>t.textContent).join('');
+  const sst=await xml('xl/sharedStrings.xml'),S=sst?[...sst.getElementsByTagName('si')].map(text):[],sh=await xml('xl/worksheets/sheet1.xml'),out={};let cols=[];
+  for(const row of sh.getElementsByTagName('row')){
+    const c={};for(const x of row.getElementsByTagName('c')){const n=[...x.getAttribute('r').replace(/\d/g,'')].reduce((s,l)=>s*26+l.charCodeAt(0)-64,0),w=x.getElementsByTagName('v')[0]?.textContent,t=x.getAttribute('t');c[n]=t==='s'?S[+w]:t==='inlineStr'?text(x):w}
+    const heads=Object.keys(c).map(Number).filter(n=>/^\s*date\s*$/i.test(c[n])&&/account/i.test(c[n+1]||'')&&/amount/i.test(c[n+2]||''));
+    if(heads.length){cols=heads;continue}
+    for(const n of cols){const d=+c[n],a=+c[n+1],m=+c[n+2];if(d>40000&&d<80000&&a>=10000&&a<=99999&&m>0)(out[new Date((Math.floor(d)-25569)*864e5).toISOString().slice(0,10)]??=[]).push([a,m])}
+  }
+  return out;
+}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const dmy=s=>s.split('-').reverse().join('-'),rs=n=>'₹'+n.toLocaleString('en-IN'),digits=s=>s.replace(/[^0-9]/g,'');
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let full=false;const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{full=true;return false}};
+// day: 'rc.d.<date>' = {id:[account,amount,time,deleted]} · box: {id:date} still to be sent · conn: {url,key} · rev: rows already read
+let sel=today(),was=sel,showAll=false,off=new Set(),cur=null,toastT,undoF;
+let days={},box=load('rc.box',{}),conn=load('rc.conn',null),rev=load('rc.rev',0),issue='',busy=false,again=false,synced=false;
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rc.d.'))days[k.slice(5)]=load(k,{})}}catch{}
+
+const rowsOf=d=>Object.entries(days[d]||{}).filter(([,r])=>!r[3]).map(([i,r])=>({i,d,a:r[0],m:r[1],t:r[2]})).sort((x,y)=>x.t-y.t||(x.i<y.i?-1:1));
+const sum=l=>l.reduce((s,r)=>s+r.m,0),month=()=>sel.slice(0,7);
+const chosen=()=>Object.keys(days).filter(d=>d.startsWith(month())&&!off.has(d)&&rowsOf(d).length).sort().map(d=>({date:d,rows:rowsOf(d).map(r=>[r.a,r.m])}));
+
+function state(){const n=Object.keys(box).length;
+  $('state').textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
+function draw(){
+  const L=rowsOf(sel);$('day').value=sel;$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();
+  const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
+  $('list').replaceChildren(...S.map(r=>{
+    const li=document.createElement('li'),b=document.createElement('button'),[a,s,m]=['span','small','b'].map(t=>document.createElement(t));
+    a.textContent=r.a;m.textContent=rs(r.m);s.textContent=r.t<1e12?'':new Date(r.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    b.append(a,s,m);b.onclick=()=>edit(r);li.append(b);return li}));
+  $('more').hidden=S.length===F.length;$('none').hidden=F.length>0;
+  $('none').textContent=q?'ഈ നമ്പർ ഈ ദിവസം ഇല്ല.':'ഈ ദിവസം എൻട്രി ഇല്ല. മുകളിൽ അടിച്ചു തുടങ്ങാം.';
+  const ks=Object.keys(days).filter(d=>d.startsWith(month())&&rowsOf(d).length).sort();
+  $('mon').textContent=ks.length?'വേണ്ട ദിവസങ്ങൾ ടിക്ക് ചെയ്യുക.':'ഈ മാസം എൻട്രി ഇല്ല.';
+  $('pick').replaceChildren(...ks.map(d=>{
+    const R=rowsOf(d),li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),x=['span','span','b'].map(t=>document.createElement(t));
+    c.type='checkbox';c.checked=!off.has(d);c.onchange=()=>{c.checked?off.delete(d):off.add(d);$('save').disabled=!chosen().length};
+    x[0].textContent=dmy(d);x[1].textContent=R.length+' എൻട്രി';x[2].textContent=rs(sum(R));l.append(c,...x);li.append(l);return li}));
+  $('save').disabled=!chosen().length;$('share').hidden=!conn;state();
+}
+function hint(){const v=+$('acc').value,h=$('hint');h.className='';h.textContent='';if($('acc').value.length<5)return;
+  const T=rowsOf(sel).filter(r=>r.a===v);
+  if(T.length){h.className='w';h.textContent='ഈ ദിവസം ഇതിനകം ഉണ്ട്: '+T.map(r=>rs(r.m)).join(', ')+'. വീണ്ടും ചേർക്കാം.';return}
+  for(const d of Object.keys(days).filter(d=>d<sel).sort().reverse()){const r=rowsOf(d).find(r=>r.a===v);if(r){h.textContent='മുമ്പ് '+dmy(d)+': '+rs(r.m);return}}
+  h.textContent='ആദ്യമായി വരുന്ന നമ്പറാണ്. ഒന്നു നോക്കുക.'}
+const bad=(a,m)=>!/^[0-9]{5}$/.test(a)?'അക്കൗണ്ട് നമ്പർ 5 അക്കം വേണം.':!(+m>0)?'തുക അടിക്കുക.':'';
+function write(list){ // [[date,id,record]]
+  const D=new Set;for(const[d,i,r]of list){(days[d]??={})[i]=r;box[i]=d;D.add(d)}
+  for(const d of D)save('rc.d.'+d,days[d]);save('rc.box',box);draw();sync()}
+
+async function sync(){
+  if(!conn)return;if(busy){again=true;return}busy=true;again=false;const to=conn;
+  try{
+    for(let go=true;go;){
+      const ids=Object.keys(box).slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
+      const c=new AbortController,tm=setTimeout(()=>c.abort(),40000);
+      let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,since:rev,ops:sent}),signal:c.signal})).json()}finally{clearTimeout(tm)}
+      if(conn!==to)break;
+      if(j.error==='key'){issue='രഹസ്യ കോഡ് തെറ്റാണ്';break}
+      if(!Array.isArray(j.rows))throw 0;
+      const same=new Set(sent.map(r=>r.join()));
+      for(const i of ids){const r=days[box[i]]?.[i];if(!r||same.has([i,box[i],...r].join()))delete box[i]}
+      const D=new Set;
+      for(const[i,d,a,m,t,x]of j.rows)if(!box[i]&&/^\d{4}-\d\d-\d\d$/.test(d)){(days[d]??={})[i]=[+a,+m,+t,+x];D.add(d)}
+      let ok=true;for(const d of D)ok=save('rc.d.'+d,days[d])&&ok;
+      rev=j.rev;if(ok)save('rc.rev',rev);save('rc.box',box);issue='';synced=true;
+      go=j.rev<j.total||Object.keys(box).length>0;
+    }
+  }catch{issue=Object.keys(box).length?Object.keys(box).length+' എണ്ണം അയയ്ക്കാനുണ്ട്':'നെറ്റ് കിട്ടുന്നില്ല'}
+  busy=false;draw();if(again)sync();
+}
+function go(d){if(!d)return;if(d.slice(0,7)!==month())off.clear();sel=d;showAll=false;draw();hint()}
+const shift=n=>{const[y,m,d]=sel.split('-').map(Number);go(iso(new Date(y,m-1,d+n)))};
+function roll(){const t=today();if(sel===was&&t!==was)go(t);was=t}
+function toast(t,f){$('tt').textContent=t;undoF=f;$('undo').hidden=!f;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+
+$('add').onsubmit=e=>{e.preventDefault();roll();const a=digits($('acc').value),m=digits($('amt').value),b=bad(a,m);
+  if(b){$('hint').className='w';$('hint').textContent=b;(a.length===5?$('amt'):$('acc')).focus();return}
+  $('acc').value=$('amt').value='';$('acc').focus();write([[sel,rid(),[+a,+m,Date.now(),0]]]);
+  $('hint').className='';$('hint').textContent=a+' - '+rs(+m)+' ചേർത്തു.'};
+$('acc').oninput=()=>{$('acc').value=digits($('acc').value).slice(0,5);hint();if($('acc').value.length===5)$('amt').focus()};
+$('amt').oninput=()=>{$('amt').value=digits($('amt').value)};
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>go(today());$('day').onchange=()=>go($('day').value);
+$('find').oninput=draw;$('more').onclick=()=>{showAll=true;draw()};
+function edit(r){cur=r;$('eacc').value=r.a;$('eamt').value=r.m;$('emsg').textContent='';$('dlg').showModal()}
+const put=(o,a,m,x)=>write([[o.d,o.i,[a,m,o.t,x]]]);
+$('ed').onsubmit=e=>{e.preventDefault();const a=digits($('eacc').value),m=digits($('eamt').value),b=bad(a,m),o=cur;if(b){$('emsg').textContent=b;return}
+  $('dlg').close();put(o,+a,+m,0);toast('തിരുത്തി.',()=>put(o,o.a,o.m,0))};
+$('del').onclick=()=>{const o=cur;$('dlg').close();put(o,o.a,o.m,1);toast(o.a+' - '+rs(o.m)+' ഒഴിവാക്കി.',()=>put(o,o.a,o.m,0))};
+$('cancel').onclick=()=>$('dlg').close();$('undo').onclick=()=>{$('toast').hidden=true;undoF?.()};
+$('save').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([makeXlsx(chosen())],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.href=u;a.download='Rent_Collection_'+month()+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('file').onchange=async()=>{const f=$('file').files[0],s=$('fmsg');if(!f)return;s.textContent='വായിക്കുന്നു…';
+  try{const got=await readXlsx(await f.arrayBuffer()),W=[],did=[],skip=[];
+    for(const[d,R]of Object.entries(got)){if(rowsOf(d).length){skip.push(dmy(d));continue}
+      R.forEach(([a,m],j)=>W.push([d,'x'+d.replace(/-/g,'')+'-'+j,[a,m,j+1,0]]));did.push(dmy(d))}
+    if(W.length){write(W);if(!rowsOf(sel).length)go(Object.keys(got).sort().pop())}
+    s.textContent=(did.length?W.length+' എൻട്രി ചേർത്തു: '+did.join(', ')+'. ':'')+(skip.length?'ഇതിനകം എൻട്രി ഉള്ളതിനാൽ ചേർത്തില്ല: '+skip.join(', '):'')||'Date, Account No, Amount കോളങ്ങൾ കണ്ടില്ല.'}
+  catch{s.textContent='ഈ ഫയൽ വായിക്കാൻ പറ്റിയില്ല.'}$('file').value=''};
+const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w.\/-]+\/exec$/.test(u);
+function connect(url,key){if(conn?.url!==url){rev=0;save('rc.rev',0);for(const d in days)for(const i in days[d])box[i]=d;save('rc.box',box)}
+  conn={url,key};synced=false;issue='';save('rc.conn',conn);$('url').value=url;$('key').value=key;draw();return sync()}
+$('conn').onsubmit=async e=>{e.preventDefault();const u=$('url').value.trim(),k=$('key').value.trim();
+  if(!okUrl(u)||!k){$('cmsg').textContent='ലിങ്കും (/exec എന്ന് അവസാനിക്കണം) കോഡും നോക്കുക.';return}
+  $('cmsg').textContent='നോക്കുന്നു…';await connect(u,k);$('cmsg').textContent=synced&&!issue?'കണക്റ്റ് ആയി.':issue==='രഹസ്യ കോഡ് തെറ്റാണ്'?issue:'കണക്റ്റ് ആയില്ല. ലിങ്കും Deploy ക്രമീകരണവും നോക്കുക.'};
+$('share').onclick=async()=>{const l=location.origin+location.pathname+'#c='+encodeURIComponent(btoa(JSON.stringify([conn.url,conn.key])));
+  try{if(navigator.share)await navigator.share({url:l});else{await navigator.clipboard.writeText(l);$('cmsg').textContent='ലിങ്ക് കോപ്പി ആയി. കളക്ഷൻ ചെയ്യുന്നവർക്ക് മാത്രം അയയ്ക്കുക.'}}catch{}};
+function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;history.replaceState(null,'',location.pathname);
+  try{const[u,k]=JSON.parse(atob(decodeURIComponent(h.slice(3))));if(!okUrl(u)||typeof k!=='string')return;
+    if(conn&&conn.url!==u){$('url').value=u;$('key').value=k;$('set').open=true;$('cmsg').textContent='പുതിയ ലിങ്കാണ്. മാറ്റണമെങ്കിൽ കണക്റ്റ് അമർത്തുക.';return true}
+    connect(u,k);return true}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){roll();sync()}});addEventListener('online',sync);addEventListener('hashchange',fromLink);
+setInterval(()=>{roll();if(!document.hidden)sync()},20000);
+if(conn){$('url').value=conn.url;$('key').value=conn.key}
+draw();if(!fromLink())sync();
+navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+}
+</script></body></html>

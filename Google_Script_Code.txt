@@ -1,0 +1,52 @@
+// വാടക കളക്ഷൻ: രണ്ടു ഫോണിലെയും എൻട്രികൾ ഈ Google Sheet-ൽ ഒന്നിപ്പിക്കുന്നു.
+// ഈ ഫയൽ GitHub-ൽ ഇടരുത്. ഇത് Google Sheet > Extensions > Apps Script-ൽ മാത്രം.
+const KEY = '51ca908a41ea6617'; // രഹസ്യ കോഡ്: ആപ്പിലെ സെറ്റിങ്സിൽ ഇതുതന്നെ കൊടുക്കുക
+
+function doGet() { return ContentService.createTextOutput('OK'); }
+
+function doPost(e) {
+  let q;
+  try { q = JSON.parse(e.postData.contents); } catch (x) { return reply({error: 'bad'}); }
+  if (q.key !== KEY) return reply({error: 'key'});
+  // Every add, edit and delete is one new row, so two phones never overwrite each other.
+  const ops = (Array.isArray(q.ops) ? q.ops : []).slice(0, 500).filter(valid)
+    .map(r => r.map(String));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sh = log();
+    if (ops.length) {
+      const at = sh.getLastRow() + 1, need = at + ops.length - 1 - sh.getMaxRows();
+      if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 500);
+      sh.getRange(at, 1, ops.length, 6).setNumberFormat('@').setValues(ops);
+      SpreadsheetApp.flush();
+    }
+    const total = sh.getLastRow() - 1;
+    let since = Number(q.since) || 0;
+    if (since < 0 || since > total) since = 0;
+    const n = Math.min(total - since, 5000);
+    const rows = n ? sh.getRange(since + 2, 1, n, 6).getDisplayValues() : [];
+    return reply({rows: rows, rev: since + n, total: total});
+  } finally { lock.releaseLock(); }
+}
+
+function valid(r) {
+  return Array.isArray(r) && r.length === 6 && /^[a-z0-9-]{4,40}$/.test(r[0]) &&
+    /^\d{4}-\d\d-\d\d$/.test(r[1]) && /^\d{5}$/.test(String(r[2])) &&
+    Number(r[3]) > 0 && Number(r[3]) < 1e8 && Number(r[4]) >= 0 && (r[5] === 0 || r[5] === 1);
+}
+
+function log() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Log');
+  if (!sh) {
+    sh = ss.insertSheet('Log');
+    sh.getRange(1, 1, 1, 6).setValues([['id', 'date', 'account', 'amount', 'time', 'deleted']]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function reply(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

@@ -4,7 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a5c41">
 <meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="SNP കളക്ഷൻ"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script>
+// iPhone: without a manifest, Add to Home Screen keeps the page's full address, so the icon opens already connected.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+if(!IOS)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json">');
+</script>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1f5f2,#07130e);--card:light-dark(#fff,#10211a);--ink:light-dark(#10201a,#eaf5ef);--mute:light-dark(#56665e,#9db3a8);--line:light-dark(#dfe7e2,#22382e);--gr:#0a5c41;--act:light-dark(#0a5c41,#3ecf97);--on:light-dark(#fff,#04140d);--soft:light-dark(#e3f1ea,#17352a);--gold:#f6bf3b;--fld:light-dark(#fff,#0a1913);--bd:light-dark(#8fa198,#4b6458);--red:light-dark(#b3261e,#ff9b92);--amb:light-dark(#fff3d3,#3a2d0c);--ambi:light-dark(#5a4100,#ffdf91)}
@@ -94,6 +100,8 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <div id="tools"><button id="bdue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ബാക്കിയുള്ളവർ</button>
 <button id="bhis"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>അക്കൗണ്ട് ഹിസ്റ്ററി</button>
 <button id="brep"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>റിപ്പോർട്ട് അയയ്ക്കുക</button></div>
+<section id="inst" class="card" hidden><div class="sh"><h3>ഫോണിൽ ആപ്പായി വെക്കാം</h3><button id="ix" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p id="itxt" class="sub" style="margin:6px 0 0"></p><button id="ibtn" class="btn pri wide" style="margin-top:12px" hidden>ഇൻസ്റ്റാൾ ചെയ്യുക</button></section>
 <section class="card"><div id="lh"><h2>എൻട്രികൾ</h2><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find" class="num" inputmode="numeric" placeholder="നമ്പർ" aria-label="നമ്പർ തിരയുക"></div></div>
 <ol id="list" class="num"></ol><p id="none"></p><button id="more" class="btn wide" hidden>എല്ലാം കാണിക്കുക</button></section>
 </div>
@@ -210,7 +218,18 @@ const rowsOf=d=>Object.entries(days[d]||{}).filter(([,r])=>!r[3]).map(([i,r])=>(
 const sum=l=>l.reduce((s,r)=>s+r.m,0),month=()=>sel.slice(0,7);
 const chosen=()=>Object.keys(days).filter(d=>d.startsWith(month())&&!off.has(d)&&rowsOf(d).length).sort().map(d=>({date:d,rows:rowsOf(d).map(r=>[r.a,r.m])}));
 
-function state(){const n=Object.keys(box).length;
+const link=()=>'#c='+encodeURIComponent(btoa(JSON.stringify([conn.url,conn.key])));
+const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let ask=null,hideI=load('rc.noinst',0);
+function inst(){
+  if(IOS&&conn&&synced&&!alone&&location.hash!==link())history.replaceState(null,'',location.pathname+link());
+  const and=/Android/.test(navigator.userAgent),ok=!alone&&!hideI&&conn&&synced&&(IOS||and||ask);
+  $('inst').hidden=!ok;$('ibtn').hidden=!ask;
+  $('itxt').textContent=ask?'സ്വന്തം ഐക്കണോടെ ഫുൾ സ്ക്രീനിൽ തുറക്കും.':IOS?'താഴെയുള്ള Share ചിഹ്നം → Add to Home Screen → Add. ഐക്കൺ തുറന്നാൽ തനിയെ കണക്റ്റ് ആകും.':'Chrome-ൽ മുകളിലെ ⋮ → Add to Home screen → Install.';
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;hideI=1;inst()});
+$('ibtn').onclick=async()=>{const a=ask;ask=null;try{await a.prompt();await a.userChoice}catch{}inst()};
+$('ix').onclick=()=>{hideI=1;save('rc.noinst',1);inst()};
+function state(){inst();const n=Object.keys(box).length;
   const s=$('state');s.className=full?'e':!conn||n?'w':issue?'e':synced?'':'w';$('ok').hidden=$('sharen').hidden=!(conn&&synced&&!issue);
   s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
 function draw(){
@@ -332,9 +351,9 @@ function connect(url,key){if(conn?.url!==url){rev=0;save('rc.rev',0);for(const d
 $('conn').onsubmit=async e=>{e.preventDefault();const u=$('url').value.trim(),k=$('key').value.trim();
   if(!okUrl(u)||!k){$('cmsg').textContent='ലിങ്കും (/exec എന്ന് അവസാനിക്കണം) കോഡും നോക്കുക.';return}
   $('cmsg').textContent='നോക്കുന്നു…';await connect(u,k);if(synced&&!issue)$('cf').open=false;$('cmsg').textContent=synced&&!issue?'കണക്റ്റ് ആയി.':issue==='രഹസ്യ കോഡ് തെറ്റാണ്'?issue:'കണക്റ്റ് ആയില്ല. ലിങ്കും Deploy ക്രമീകരണവും നോക്കുക.'};
-$('share').onclick=async()=>{const l=location.origin+location.pathname+'#c='+encodeURIComponent(btoa(JSON.stringify([conn.url,conn.key])));
+$('share').onclick=async()=>{const l=location.origin+location.pathname+link();
   try{if(navigator.share)await navigator.share({url:l});else{await navigator.clipboard.writeText(l);$('cmsg').textContent='ലിങ്ക് കോപ്പി ആയി. കളക്ഷൻ ചെയ്യുന്നവർക്ക് മാത്രം അയയ്ക്കുക.'}}catch{}};
-function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;history.replaceState(null,'',location.pathname);
+function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;if(!IOS)history.replaceState(null,'',location.pathname);
   try{const[u,k]=JSON.parse(atob(decodeURIComponent(h.slice(3))));if(!okUrl(u)||typeof k!=='string')return;
     if(conn&&conn.url!==u){$('url').value=u;$('key').value=k;tab(3);$('cf').open=true;$('cmsg').textContent='പുതിയ ലിങ്കാണ്. മാറ്റണമെങ്കിൽ കണക്റ്റ് അമർത്തുക.';return true}
     connect(u,k);return true}catch{}}

@@ -1,5 +1,5 @@
 // opens the app without internet; never touches the collection data
-const C='rent-v1',F=['./','manifest.json','icon.png'];
+const C='rent-v2',F=['./','manifest.json','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('rent-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);

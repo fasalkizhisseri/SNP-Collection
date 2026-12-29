@@ -1,79 +1,136 @@
 <!DOCTYPE html>
 <html lang="ml"><head><meta charset="utf-8">
-<title>വാടക കളക്ഷൻ</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#00a86b">
-<meta name="referrer" content="no-referrer">
+<title>SNP കളക്ഷൻ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a5c41">
+<meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eefaf3);--mute:light-dark(#4d5a53,#a4bbaf);--line:light-dark(#d5dcd8,#234234);--em:light-dark(#00a86b,#007a4d);--emi:light-dark(#000,#fff);--pk:light-dark(#ffd6e0,#4a1f2c);--pki:light-dark(#1a0a0f,#ffe6ec);--fld:light-dark(#fff,#0b2419);--warn:light-dark(#a3123a,#ff9db4)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Malayalam","Noto Sans Malayalam",system-ui,sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h1{font-size:20px;font-weight:800}h2,summary{font-size:22px;line-height:1.3;font-weight:800}
-.band{padding:18px max(4vw,16px)}.in{max-width:760px;margin:auto}
-button,input{font:inherit;color:inherit;border-radius:8px}
-button{min-height:44px;padding:6px 14px;border:1.5px solid currentColor;background:none;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45}
-input{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--mute);background:var(--fld);color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f2,#07130e);--card:light-dark(#fff,#10211a);--ink:light-dark(#10201a,#eaf5ef);--mute:light-dark(#56665e,#9db3a8);--line:light-dark(#dfe7e2,#22382e);--gr:#0a5c41;--act:light-dark(#0a5c41,#3ecf97);--on:light-dark(#fff,#04140d);--soft:light-dark(#e3f1ea,#17352a);--gold:#f6bf3b;--fld:light-dark(#fff,#0a1913);--bd:light-dark(#8fa198,#4b6458);--red:light-dark(#b3261e,#ff9b92);--amb:light-dark(#fff3d3,#3a2d0c);--ambi:light-dark(#5a4100,#ffdf91)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Malayalam","Noto Sans Malayalam",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h1{font-size:19px;font-weight:700}h2{font-size:20px;line-height:1.3;font-weight:700}h3{font-size:17px;font-weight:700}
+.in{max-width:640px;margin:auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+.btn{min-height:48px;padding:8px 18px;border:1.5px solid var(--bd);border-radius:12px;background:none;font-weight:600}
+.pri{background:var(--act);border-color:var(--act);color:var(--on)}.btn:disabled{opacity:.4}.wide{width:100%}
+.btn:active,.pri:active{transform:scale(.985)}
+input{width:100%;min-height:50px;padding:8px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--fld)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 label{display:block;font-weight:600}.num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#top{background:var(--em);color:var(--emi)}#top .row{justify-content:space-between}
-#days{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin:12px 0}#days button{padding:0;font-size:24px;line-height:1}
-#sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#total{font-size:clamp(40px,12vw,56px);font-weight:800;line-height:1.05}#state{font-size:14px;font-weight:600}
-#old{background:var(--pk);color:var(--pki);padding:8px 12px;border-radius:8px;margin-top:10px;font-weight:600}
-#add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-#add input{font-size:24px;font-weight:600;min-height:58px}#add button,#hint{grid-column:1/-1}#add button{min-height:56px;font-size:19px}
-#hint{min-height:24px;color:var(--mute)}#hint.w{color:var(--warn);font-weight:600}
-#lh{display:flex;justify-content:space-between;align-items:center;gap:12px}#lh input{max-width:190px}
+.sub{color:var(--mute);font-size:15px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 1px 2px #0a2a1c14}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#top{background:var(--gr);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 54px}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px}
+#state{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;background:#ffffff1f;border-radius:99px;padding:4px 12px}
+#state::before{content:"";width:9px;height:9px;border-radius:9px;background:#7df0bb;flex:none}#state.w::before{background:var(--gold)}#state.e::before{background:#ff8a80}
+#days{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;margin-top:12px}
+.nav{width:48px;height:48px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;display:grid;place-items:center}
+#dbox{position:relative;text-align:center;line-height:1.3;border-radius:14px;padding:3px 0}#dbox b{display:block;font-size:18px;font-weight:700}#dbox span{font-size:14px;color:#d5ebe1}
+#day{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;cursor:pointer}#dbox:focus-within{outline:3px solid var(--gold)}
+#sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+#total{font-size:clamp(42px,13vw,58px);font-weight:800;line-height:1}#count{font-size:17px;font-weight:600}
+main.in{margin-top:-40px;position:relative}
+#old{background:var(--amb);color:var(--ambi);border-radius:18px;padding:12px 18px;margin-top:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#old+.card,.pg>.card:first-child{margin-top:0}#old{margin:0 0 14px}
+#add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+#add input{font-size:26px;font-weight:700;min-height:60px;margin-top:4px;letter-spacing:.01em}#add input:focus{border-color:var(--act);outline:3px solid var(--soft)}
+#tip{grid-column:1/-1;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+#hint{color:var(--mute);font-size:15px;line-height:1.35}#hint.w{color:var(--red);font-weight:600}#hint.g{color:var(--act);font-weight:600}
+#prevamt{min-height:44px;flex:none;border:0;border-radius:99px;background:var(--soft);color:var(--act);font-weight:700;padding:4px 16px}
+#add .pri{grid-column:1/-1;min-height:58px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:8px}
+#lh{display:grid;grid-template-columns:auto minmax(0,190px);justify-content:space-between;align-items:center;gap:12px}
+#lh div{position:relative}#lh svg{position:absolute;left:12px;top:12px;width:20px;height:20px;color:var(--mute)}#find{min-height:44px;padding-left:40px;border-radius:99px}
 #list,#pick{list-style:none;margin:10px 0 0;padding:0}
-#list button{width:100%;display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;font-size:18px}
-#list small{color:var(--mute);font-weight:400;font-size:14px}#none{padding:18px 0;color:var(--mute)}#more{margin-top:12px}
-#xl{background:var(--pk);color:var(--pki)}#pick{margin:12px 0}
-#pick label{display:grid;grid-template-columns:28px 7em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font-weight:400}
-#pick input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--em)}
-summary{cursor:pointer;min-height:44px}details form{display:grid;gap:12px;margin:10px 0}
-dialog{width:min(420px,calc(100% - 32px));border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}dialog .row{justify-content:space-between}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+#list li+li{border-top:1px solid var(--line)}
+#list button{width:100%;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;text-align:start;border:0;background:none;padding:6px 0;border-radius:8px}
+#list button b{font-size:19px;font-weight:700;display:block;line-height:1.25}#list small{color:var(--mute);font-size:14px;line-height:1.25}#list svg{width:18px;height:18px;color:var(--bd)}
+#list .new{background:var(--soft);box-shadow:-8px 0 0 var(--soft),8px 0 0 var(--soft)}
+#none{padding:26px 0 14px;color:var(--mute);text-align:center}#more{margin-top:12px}
+#mh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}#mh .nav{background:var(--soft);color:var(--act)}
+#mt{font-size:clamp(34px,10vw,46px);font-weight:800;line-height:1.1;margin-top:14px}
+#pick label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-weight:400}
+#pick input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--act);grid-row:1/3}
+#pick b{font-size:18px}#pick span{font-weight:600;line-height:1.3}#pick small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#pick i{grid-column:2/4;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}#pick i::after{content:"";display:block;height:100%;width:var(--w);background:var(--act);border-radius:6px}
+#save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:18px;margin-top:14px}
+#file{padding:11px 14px}form.st{display:grid;gap:12px;margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600}summary::-webkit-details-marker{display:none}details[open] summary svg{transform:rotate(90deg)}
+#ok{display:flex;gap:12px;align-items:center;margin-bottom:14px}#ok svg{background:var(--soft);color:var(--act);border-radius:99px;width:44px;height:44px;padding:10px}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+#tabs button{border:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;color:var(--mute);position:relative}
+#tabs [aria-selected=true]{color:var(--act)}#tabs [aria-selected=true]::before{content:"";position:absolute;top:0;width:44px;height:4px;border-radius:0 0 4px 4px;background:var(--gold)}
+body.sub2 #days,body.sub2 #sum,body.sub2 #who{display:none}
+dialog{width:min(420px,calc(100% - 32px));border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog input{font-size:22px;font-weight:700;margin-top:4px}dialog .row{display:grid;grid-template-columns:1fr 1fr}#emsg{color:var(--red);font-weight:600}
+#del{border:0;color:var(--red);width:100%}
+#toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:#10201a;color:#fff;border-radius:14px;padding:6px 6px 6px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;box-shadow:0 8px 24px #0005}#undo{border:0;background:none;color:var(--gold);font-weight:700;min-height:44px;padding:0 14px}
+#who{margin-top:8px;font-size:15px;font-weight:500;color:#d5ebe1}
+#tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}#tools button{border:0;border-radius:16px;background:var(--card);min-height:80px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:5px;font-weight:600;font-size:14px;line-height:1.2;box-shadow:0 1px 2px #0a2a1c14}#tools svg{color:var(--act)}
+.sheet[open]{display:flex;flex-direction:column;gap:12px;height:min(640px,86dvh);padding-bottom:0}.sh{display:flex;justify-content:space-between;align-items:center;gap:10px}.sh button{border:0;background:var(--soft);border-radius:99px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.sheet ul{list-style:none;margin:0;padding:0 0 16px;overflow-y:auto;flex:1;overscroll-behavior:contain}.sheet li{border-top:1px solid var(--line);font-size:18px}.sheet li>*{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;text-align:start}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}.seg button{border:0;background:none;min-height:44px;border-radius:9px;font-weight:600}.seg [aria-pressed=true]{background:var(--card);color:var(--act)}
+#htot{font-size:32px;font-weight:800;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header id="top" class="band"><div class="in">
-<div class="row"><h1>വാടക കളക്ഷൻ</h1><span id="state" role="status"></span></div>
-<div id="days"><button id="prev" aria-label="തലേ ദിവസം">‹</button><input id="day" type="date" aria-label="തീയതി"><button id="next" aria-label="അടുത്ത ദിവസം">›</button></div>
-<div id="sum"><span id="total" class="num">₹0</span><b id="count"></b></div>
-<p id="old" hidden>ഇത് ഇന്നത്തെ തീയതിയല്ല. <button id="today">ഇന്നത്തേക്ക്</button></p>
+<header id="top"><div class="in">
+<div id="bar"><h1>SNP കളക്ഷൻ</h1><span id="state" role="status"></span></div>
+<div id="days"><button id="prev" class="nav" aria-label="തലേ ദിവസം"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="dbox"><b id="dname"></b><span id="dsub"></span><input id="day" type="date" aria-label="തീയതി മാറ്റുക"></div>
+<button id="next" class="nav" aria-label="അടുത്ത ദിവസം"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="sum"><span id="total" class="num">₹0</span><span id="count"></span></div>
+<p id="who" class="num" hidden></p>
 </div></header>
-<main>
-<section class="band"><form id="add" class="in" autocomplete="off">
+<main class="in">
+<div class="pg" id="p1">
+<div id="old" hidden><span>ഇത് ഇന്നത്തെ തീയതിയല്ല</span><button id="today" class="btn">ഇന്ന്</button></div>
+<form id="add" class="card" autocomplete="off">
 <label>അക്കൗണ്ട് നമ്പർ<input id="acc" class="num" inputmode="numeric" maxlength="5" enterkeyhint="next"></label>
 <label>തുക (₹)<input id="amt" class="num" inputmode="numeric" maxlength="7" enterkeyhint="done"></label>
-<p id="hint" role="status"></p><button class="solid">ചേർക്കുക</button>
-</form></section>
-<section class="band" style="padding-top:0"><div class="in">
-<div id="lh"><h2>എൻട്രികൾ</h2><input id="find" inputmode="numeric" placeholder="നമ്പർ തിരയുക" aria-label="നമ്പർ തിരയുക"></div>
-<ol id="list" class="num"></ol><p id="none"></p><button id="more" hidden>എല്ലാം കാണിക്കുക</button>
-</div></section>
-<section id="xl" class="band"><div class="in">
-<h2>എക്സൽ</h2><p id="mon"></p><ul id="pick" class="num"></ul>
-<button id="save" class="solid">എക്സൽ ഡൗൺലോഡ്</button>
-</div></section>
-<section class="band"><details id="set" class="in"><summary>സെറ്റിങ്സ്</summary>
-<p style="margin-top:10px"><b>പഴയ എക്സൽ ചേർക്കുക</b><br>എൻട്രി ഇല്ലാത്ത ദിവസങ്ങൾ മാത്രം ചേരും. ഒരു ഫോണിൽ ചെയ്താൽ മതി.</p>
-<input id="file" type="file" accept=".xlsx" aria-label="എക്സൽ ഫയൽ" style="margin:8px 0"><p id="fmsg" role="status"></p>
-<form id="conn" autocomplete="off"><p style="margin-top:14px"><b>രണ്ടു ഫോണും ഒന്നിപ്പിക്കാൻ</b></p>
-<label>Google Script ലിങ്ക്<input id="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
-<label>രഹസ്യ കോഡ്<input id="key"></label>
-<div class="row"><button class="solid">കണക്റ്റ് ചെയ്യുക</button><button type="button" id="share" hidden>മറ്റേ ഫോണിലേക്കുള്ള ലിങ്ക്</button></div>
-<p id="cmsg" role="status"></p></form>
-</details></section>
+<div id="tip"><p id="hint" role="status"></p><button type="button" id="prevamt" class="num" hidden></button></div>
+<button class="btn pri"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>ചേർക്കുക</button>
+</form>
+<div id="tools"><button id="bdue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ബാക്കിയുള്ളവർ</button>
+<button id="bhis"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>അക്കൗണ്ട് ഹിസ്റ്ററി</button>
+<button id="brep"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>റിപ്പോർട്ട് അയയ്ക്കുക</button></div>
+<section class="card"><div id="lh"><h2>എൻട്രികൾ</h2><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find" class="num" inputmode="numeric" placeholder="നമ്പർ" aria-label="നമ്പർ തിരയുക"></div></div>
+<ol id="list" class="num"></ol><p id="none"></p><button id="more" class="btn wide" hidden>എല്ലാം കാണിക്കുക</button></section>
+</div>
+<div class="pg" id="p2" hidden>
+<section class="card"><div id="mh"><button id="mprev" class="nav" aria-label="കഴിഞ്ഞ മാസം"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mname"></h2><button id="mnext" class="nav" aria-label="അടുത്ത മാസം"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<p id="mt" class="num"></p><p id="mon" class="sub"></p>
+<ul id="pick" class="num"></ul>
+<button id="save" class="btn pri wide"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>എക്സൽ ഡൗൺലോഡ്</button></section>
+</div>
+<div class="pg" id="p3" hidden>
+<section class="card"><div id="ok" hidden><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><h3>ഫോണുകൾ ഒന്നിച്ചിരിക്കുന്നു</h3><p class="sub">എൻട്രികൾ എല്ലാ ഫോണിലും ഒരുപോലെ വരും.</p></div></div>
+<button type="button" id="share" class="btn pri wide" hidden>മറ്റേ ഫോണിലേക്കുള്ള ലിങ്ക്</button>
+<p id="sharen" class="sub" style="margin-top:8px" hidden>കളക്ഷൻ ചെയ്യുന്നവർക്ക് മാത്രം അയയ്ക്കുക. ലിങ്ക് ഉള്ളവർക്ക് എൻട്രികൾ മാറ്റാൻ പറ്റും.</p>
+<details id="cf"><summary>കണക്ഷൻ വിവരങ്ങൾ<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></summary>
+<form id="conn" class="st" autocomplete="off"><label>Google Script ലിങ്ക്<input id="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>രഹസ്യ കോഡ്<input id="key" autocapitalize="off" spellcheck="false"></label><button class="btn wide">കണക്റ്റ് ചെയ്യുക</button></form></details>
+<p id="cmsg" role="status"></p></section>
+<section class="card"><h3>ഈ ഫോണിന്റെ പേര്</h3><p class="sub">പേര് കൊടുത്താൽ ഓരോരുത്തരും പിരിച്ച തുക വേറെ കാണാം. നിർബന്ധമില്ല.</p>
+<form id="nf" class="st" autocomplete="off"><input id="nm" maxlength="14" placeholder="ഇംഗ്ലീഷിൽ, ഉദാ: Kabeer" aria-label="ഈ ഫോണിന്റെ പേര്"><button class="btn wide">പേര് സേവ് ചെയ്യുക</button><p id="nmsg" role="status"></p></form></section>
+<section class="card"><h3>പഴയ എക്സൽ ചേർക്കുക</h3><p class="sub">എൻട്രി ഇല്ലാത്ത ദിവസങ്ങൾ മാത്രം ചേരും. ഒരു ഫോണിൽ ചെയ്താൽ മതി.</p>
+<input id="file" type="file" accept=".xlsx" aria-label="എക്സൽ ഫയൽ" style="margin:12px 0 6px"><p id="fmsg" role="status"></p></section>
+</div>
 </main>
+<nav id="tabs"><div role="tablist">
+<button id="t1" role="tab" aria-controls="p1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>എൻട്രി</button>
+<button id="t2" role="tab" aria-controls="p2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>എക്സൽ</button>
+<button id="t3" role="tab" aria-controls="p3"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>സെറ്റിങ്സ്</button>
+</div></nav>
 <dialog id="dlg"><form id="ed"><h2>എൻട്രി തിരുത്തുക</h2>
 <label>അക്കൗണ്ട് നമ്പർ<input id="eacc" class="num" inputmode="numeric" maxlength="5"></label>
 <label>തുക (₹)<input id="eamt" class="num" inputmode="numeric" maxlength="7"></label><p id="emsg" role="alert"></p>
-<div class="row"><button type="button" id="del" style="color:var(--warn)">ഒഴിവാക്കുക</button><span class="row"><button type="button" id="cancel">വേണ്ട</button><button class="solid">സേവ്</button></span></div>
-</form></dialog>
+<div class="row"><button type="button" id="cancel" class="btn">വേണ്ട</button><button class="btn pri">സേവ്</button></div>
+<button type="button" id="del" class="btn">ഈ എൻട്രി ഒഴിവാക്കുക</button></form></dialog>
+<dialog id="due" class="sheet"><div class="sh"><h2>ബാക്കിയുള്ളവർ</h2><button id="dx" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="seg"><button id="s1">കഴിഞ്ഞ കളക്ഷൻ</button><button id="s7">ഒരാഴ്ച</button></div><p id="dmsg" class="sub"></p><ul id="dlist" class="num"></ul></dialog>
+<dialog id="his" class="sheet"><div class="sh"><h2>അക്കൗണ്ട് ഹിസ്റ്ററി</h2><button id="hx" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<label>അക്കൗണ്ട് നമ്പർ<input id="hacc" class="num" inputmode="numeric" maxlength="5"></label><div><p id="htot" class="num"></p><p id="hmsg" class="sub"></p></div><ul id="hlist" class="num"></ul></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">തിരികെ</button></div>
 <script>
 // makeXlsx([{date:'2026-12-25', rows:[[account, amount], ...]}, ...]) -> Uint8Array
@@ -138,10 +195,13 @@ async function readXlsx(buf){
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
 const dmy=s=>s.split('-').reverse().join('-'),rs=n=>'₹'+n.toLocaleString('en-IN'),digits=s=>s.replace(/[^0-9]/g,'');
+const D8=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},MN=d=>d.toLocaleDateString('ml-IN',{month:'long'}),SVG='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let full=false;const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{full=true;return false}};
 // day: 'rc.d.<date>' = {id:[account,amount,time,deleted]} · box: {id:date} still to be sent · conn: {url,key} · rev: rows already read
+const dev=load('rc.dev',null)||Math.random().toString(36).slice(2,7).padEnd(5,'0');save('rc.dev',dev);
+const ND='2000-01-01'; // phone names travel as deleted records on this date: id = n-<phone>-<name>
 let sel=today(),was=sel,showAll=false,off=new Set(),cur=null,toastT,undoF;
 let days={},box=load('rc.box',{}),conn=load('rc.conn',null),rev=load('rc.rev',0),issue='',busy=false,again=false,synced=false;
 try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rc.d.'))days[k.slice(5)]=load(k,{})}}catch{}
@@ -151,28 +211,51 @@ const sum=l=>l.reduce((s,r)=>s+r.m,0),month=()=>sel.slice(0,7);
 const chosen=()=>Object.keys(days).filter(d=>d.startsWith(month())&&!off.has(d)&&rowsOf(d).length).sort().map(d=>({date:d,rows:rowsOf(d).map(r=>[r.a,r.m])}));
 
 function state(){const n=Object.keys(box).length;
-  $('state').textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
+  const s=$('state');s.className=full?'e':!conn||n?'w':issue?'e':synced?'':'w';$('ok').hidden=$('sharen').hidden=!(conn&&synced&&!issue);
+  s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
 function draw(){
-  const L=rowsOf(sel);$('day').value=sel;$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();
+  const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
   const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
   $('list').replaceChildren(...S.map(r=>{
-    const li=document.createElement('li'),b=document.createElement('button'),[a,s,m]=['span','small','b'].map(t=>document.createElement(t));
+    const li=document.createElement('li'),b=document.createElement('button'),[w,a,s,m]=['span','b','small','b'].map(t=>document.createElement(t));
     a.textContent=r.a;m.textContent=rs(r.m);s.textContent=r.t<1e12?'':new Date(r.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
-    b.append(a,s,m);b.onclick=()=>edit(r);li.append(b);return li}));
+    w.append(a,s);b.append(w,m);b.insertAdjacentHTML('beforeend',SVG);if(r===S[0]&&Date.now()-r.t<4000){b.className='new';setTimeout(()=>b.className='',4000)}b.setAttribute('aria-label',r.a+', '+rs(r.m)+', തിരുത്തുക');b.onclick=()=>edit(r);li.append(b);return li}));
   $('more').hidden=S.length===F.length;$('none').hidden=F.length>0;
   $('none').textContent=q?'ഈ നമ്പർ ഈ ദിവസം ഇല്ല.':'ഈ ദിവസം എൻട്രി ഇല്ല. മുകളിൽ അടിച്ചു തുടങ്ങാം.';
   const ks=Object.keys(days).filter(d=>d.startsWith(month())&&rowsOf(d).length).sort();
-  $('mon').textContent=ks.length?'വേണ്ട ദിവസങ്ങൾ ടിക്ക് ചെയ്യുക.':'ഈ മാസം എൻട്രി ഇല്ല.';
-  $('pick').replaceChildren(...ks.map(d=>{
-    const R=rowsOf(d),li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),x=['span','span','b'].map(t=>document.createElement(t));
+  const T=ks.map(d=>sum(rowsOf(d))),mx=Math.max(1,...T);
+  $('mname').textContent=MN(D8(sel))+' '+sel.slice(0,4);$('mt').textContent=rs(T.reduce((a,b)=>a+b,0));
+  $('mon').textContent=ks.length?ks.length+' ദിവസത്തെ കളക്ഷൻ. എക്സലിൽ വേണ്ട ദിവസങ്ങൾ ടിക്ക് ചെയ്യുക.':'ഈ മാസം എൻട്രി ഇല്ല.';
+  $('pick').replaceChildren(...ks.map((d,k)=>{
+    const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),[x,y,z]=['span','b','i'].map(t=>document.createElement(t));
     c.type='checkbox';c.checked=!off.has(d);c.onchange=()=>{c.checked?off.delete(d):off.add(d);$('save').disabled=!chosen().length};
-    x[0].textContent=dmy(d);x[1].textContent=R.length+' എൻട്രി';x[2].textContent=rs(sum(R));l.append(c,...x);li.append(l);return li}));
+    x.textContent=dmy(d);const n=document.createElement('small');n.textContent=rowsOf(d).length+' എൻട്രി';x.append(n);y.textContent=rs(T[k]);z.style.setProperty('--w',T[k]/mx*100+'%');l.append(c,x,y,z);li.append(l);return li}));
   $('save').disabled=!chosen().length;$('share').hidden=!conn;state();
 }
-function hint(){const v=+$('acc').value,h=$('hint');h.className='';h.textContent='';if($('acc').value.length<5)return;
+const names=()=>{const o={},t={};for(const[i,r]of Object.entries(days[ND]||{})){const m=/^n-([a-z0-9]{5})-(.+)$/.exec(i);if(m&&!(t[m[1]]>r[2])){t[m[1]]=r[2];o[m[1]]=m[2].split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}}return o};
+const byWho=L=>{const N=names(),o={};let named=false;for(const r of L){const d=/^[a-z0-9]{10,}-([a-z0-9]{5})$/.exec(r.i)?.[1],n=N[d];if(n)named=true;o[n||'മറ്റുള്ളവ']=(o[n||'മറ്റുള്ളവ']||0)+r.m}
+  return named?Object.entries(o).sort((a,b)=>(a[0]==='മറ്റുള്ളവ')-(b[0]==='മറ്റുള്ളവ')||b[1]-a[1]):[]};
+let span=1;
+function due(){
+  const P=Object.keys(days).filter(d=>d<sel&&rowsOf(d).length).sort().reverse(),lim=D8(sel);lim.setDate(lim.getDate()-7);
+  const use=span===1?P.slice(0,1):P.filter(d=>d>=iso(lim)),got=new Set(rowsOf(sel).map(r=>r.a)),M=new Map;
+  for(const d of use){const T=new Map;for(const r of rowsOf(d))T.set(r.a,(T.get(r.a)||0)+r.m);for(const[a,m]of T)if(!got.has(a)&&!M.has(a))M.set(a,[d,m])}
+  const L=[...M].sort((x,y)=>x[0]-y[0]);
+  $('s1').setAttribute('aria-pressed',span===1);$('s7').setAttribute('aria-pressed',span===7);
+  $('dmsg').textContent=!use.length?'മുമ്പത്തെ എൻട്രി ഇല്ല.':(span===1?dmy(use[0])+'-ന് തന്നിട്ട് ':'കഴിഞ്ഞ ഒരാഴ്ചയിൽ തന്നിട്ട് ')+dmy(sel)+'-ന് തരാത്തവർ: '+L.length+'. തൊട്ടാൽ നമ്പർ തനിയെ വരും.';
+  $('dlist').replaceChildren(...L.map(([a,[d,m]])=>{const li=document.createElement('li'),b=document.createElement('button'),x=document.createElement('b'),y=document.createElement('span');
+    x.textContent=a;y.textContent=(span===7?dmy(d).slice(0,5)+' · ':'')+rs(m);y.className='sub';b.append(x,y);b.onclick=()=>{$('due').close();$('acc').value=a;hint();$('amt').value='';$('amt').focus()};li.append(b);return li}));
+  $('dlist').scrollTop=0;
+}
+function his(){
+  const v=$('hacc').value,L=v.length===5?Object.keys(days).sort().reverse().flatMap(d=>rowsOf(d).filter(r=>r.a===+v)):[];
+  $('htot').textContent=L.length?rs(sum(L)):'';$('hmsg').textContent=v.length<5?'5 അക്കം അടിക്കുക.':L.length?L.length+' തവണ തന്നു':'ഈ നമ്പറിൽ എൻട്രി ഇല്ല.';
+  $('hlist').replaceChildren(...L.map(r=>{const li=document.createElement('li'),w=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=dmy(r.d);y.textContent=rs(r.m);w.append(x,y);li.append(w);return li}));
+}
+function hint(){const v=+$('acc').value,h=$('hint'),P=$('prevamt');h.className='';h.textContent='';P.hidden=true;if($('acc').value.length<5)return;
   const T=rowsOf(sel).filter(r=>r.a===v);
   if(T.length){h.className='w';h.textContent='ഈ ദിവസം ഇതിനകം ഉണ്ട്: '+T.map(r=>rs(r.m)).join(', ')+'. വീണ്ടും ചേർക്കാം.';return}
-  for(const d of Object.keys(days).filter(d=>d<sel).sort().reverse()){const r=rowsOf(d).find(r=>r.a===v);if(r){h.textContent='മുമ്പ് '+dmy(d)+': '+rs(r.m);return}}
+  for(const d of Object.keys(days).filter(d=>d<sel).sort().reverse()){const r=rowsOf(d).find(r=>r.a===v);if(r){h.textContent='മുമ്പ് കിട്ടിയത് '+dmy(d);P.textContent=rs(r.m);P.onclick=()=>{$('amt').value=r.m;$('amt').focus()};P.hidden=false;return}}
   h.textContent='ആദ്യമായി വരുന്ന നമ്പറാണ്. ഒന്നു നോക്കുക.'}
 const bad=(a,m)=>!/^[0-9]{5}$/.test(a)?'അക്കൗണ്ട് നമ്പർ 5 അക്കം വേണം.':!(+m>0)?'തുക അടിക്കുക.':'';
 function write(list){ // [[date,id,record]]
@@ -200,15 +283,30 @@ async function sync(){
   }catch{issue=Object.keys(box).length?Object.keys(box).length+' എണ്ണം അയയ്ക്കാനുണ്ട്':'നെറ്റ് കിട്ടുന്നില്ല'}
   busy=false;draw();if(again)sync();
 }
+function tab(n){for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
+for(const i of[1,2,3])$('t'+i).onclick=()=>tab(i);
+const mgo=n=>{const d=D8(sel),t=today(),m=iso(new Date(d.getFullYear(),d.getMonth()+n,1));go(m.slice(0,7)===t.slice(0,7)?t:m)};
+$('mprev').onclick=()=>mgo(-1);$('mnext').onclick=()=>mgo(1);
+$('day').onclick=()=>{if(matchMedia('(pointer:fine)').matches)try{$('day').showPicker()}catch{}};
 function go(d){if(!d)return;if(d.slice(0,7)!==month())off.clear();sel=d;showAll=false;draw();hint()}
 const shift=n=>{const[y,m,d]=sel.split('-').map(Number);go(iso(new Date(y,m-1,d+n)))};
 function roll(){const t=today();if(sel===was&&t!==was)go(t);was=t}
 function toast(t,f){$('tt').textContent=t;undoF=f;$('undo').hidden=!f;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
 
+$('bdue').onclick=()=>{due();$('due').showModal()};$('s1').onclick=()=>{span=1;due()};$('s7').onclick=()=>{span=7;due()};$('dx').onclick=()=>$('due').close();
+$('bhis').onclick=()=>{$('hacc').value=digits($('acc').value).length===5?$('acc').value:'';his();$('his').showModal()};$('hx').onclick=()=>$('his').close();
+$('hacc').oninput=()=>{$('hacc').value=digits($('hacc').value).slice(0,5);his()};
+for(const i of['due','his'])$(i).onclick=e=>{if(e.target===$(i)){const b=$(i).getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)$(i).close()}};
+$('brep').onclick=async()=>{const L=rowsOf(sel);if(!L.length){toast('ഈ ദിവസം എൻട്രി ഇല്ല.');return}
+  const t=['*SNP കളക്ഷൻ*',dmy(sel),'ടോട്ടൽ: '+rs(sum(L)),'എൻട്രി: '+L.length,...byWho(L).map(([n,m])=>n+': '+rs(m))].join('\n');
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('റിപ്പോർട്ട് കോപ്പി ആയി.')}}catch(e){if(e?.name!=='AbortError')toast('അയയ്ക്കാൻ പറ്റിയില്ല.')}};
+$('nf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim().toLowerCase().replace(/\s+/g,'-');
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)){$('nmsg').textContent='ഇംഗ്ലീഷ് അക്ഷരങ്ങളിൽ പേര് അടിക്കുക.';return}
+  write([[ND,'n-'+dev+'-'+n,[10000,1,Date.now(),1]]]);$('nmsg').textContent='പേര് സേവ് ആയി.'};
 $('add').onsubmit=e=>{e.preventDefault();roll();const a=digits($('acc').value),m=digits($('amt').value),b=bad(a,m);
   if(b){$('hint').className='w';$('hint').textContent=b;(a.length===5?$('amt'):$('acc')).focus();return}
-  $('acc').value=$('amt').value='';$('acc').focus();write([[sel,rid(),[+a,+m,Date.now(),0]]]);
-  $('hint').className='';$('hint').textContent=a+' - '+rs(+m)+' ചേർത്തു.'};
+  $('acc').value=$('amt').value='';$('acc').focus();write([[sel,rid()+'-'+dev,[+a,+m,Date.now(),0]]]);
+  $('prevamt').hidden=true;$('hint').className='g';$('hint').textContent=a+' - '+rs(+m)+' ചേർത്തു.'};
 $('acc').oninput=()=>{$('acc').value=digits($('acc').value).slice(0,5);hint();if($('acc').value.length===5)$('amt').focus()};
 $('amt').oninput=()=>{$('amt').value=digits($('amt').value)};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>go(today());$('day').onchange=()=>go($('day').value);
@@ -233,17 +331,17 @@ function connect(url,key){if(conn?.url!==url){rev=0;save('rc.rev',0);for(const d
   conn={url,key};synced=false;issue='';save('rc.conn',conn);$('url').value=url;$('key').value=key;draw();return sync()}
 $('conn').onsubmit=async e=>{e.preventDefault();const u=$('url').value.trim(),k=$('key').value.trim();
   if(!okUrl(u)||!k){$('cmsg').textContent='ലിങ്കും (/exec എന്ന് അവസാനിക്കണം) കോഡും നോക്കുക.';return}
-  $('cmsg').textContent='നോക്കുന്നു…';await connect(u,k);$('cmsg').textContent=synced&&!issue?'കണക്റ്റ് ആയി.':issue==='രഹസ്യ കോഡ് തെറ്റാണ്'?issue:'കണക്റ്റ് ആയില്ല. ലിങ്കും Deploy ക്രമീകരണവും നോക്കുക.'};
+  $('cmsg').textContent='നോക്കുന്നു…';await connect(u,k);if(synced&&!issue)$('cf').open=false;$('cmsg').textContent=synced&&!issue?'കണക്റ്റ് ആയി.':issue==='രഹസ്യ കോഡ് തെറ്റാണ്'?issue:'കണക്റ്റ് ആയില്ല. ലിങ്കും Deploy ക്രമീകരണവും നോക്കുക.'};
 $('share').onclick=async()=>{const l=location.origin+location.pathname+'#c='+encodeURIComponent(btoa(JSON.stringify([conn.url,conn.key])));
   try{if(navigator.share)await navigator.share({url:l});else{await navigator.clipboard.writeText(l);$('cmsg').textContent='ലിങ്ക് കോപ്പി ആയി. കളക്ഷൻ ചെയ്യുന്നവർക്ക് മാത്രം അയയ്ക്കുക.'}}catch{}};
 function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;history.replaceState(null,'',location.pathname);
   try{const[u,k]=JSON.parse(atob(decodeURIComponent(h.slice(3))));if(!okUrl(u)||typeof k!=='string')return;
-    if(conn&&conn.url!==u){$('url').value=u;$('key').value=k;$('set').open=true;$('cmsg').textContent='പുതിയ ലിങ്കാണ്. മാറ്റണമെങ്കിൽ കണക്റ്റ് അമർത്തുക.';return true}
+    if(conn&&conn.url!==u){$('url').value=u;$('key').value=k;tab(3);$('cf').open=true;$('cmsg').textContent='പുതിയ ലിങ്കാണ്. മാറ്റണമെങ്കിൽ കണക്റ്റ് അമർത്തുക.';return true}
     connect(u,k);return true}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){roll();sync()}});addEventListener('online',sync);addEventListener('hashchange',fromLink);
 setInterval(()=>{roll();if(!document.hidden)sync()},20000);
 if(conn){$('url').value=conn.url;$('key').value=conn.key}
-draw();if(!fromLink())sync();
+tab(1);$('cf').open=!conn;$('nm').value=names()[dev]||'';draw();if(!fromLink())sync();
 navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 }
 </script></body></html>

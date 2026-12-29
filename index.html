@@ -30,7 +30,14 @@ label{display:block;font-weight:600}.num{font-variant-numeric:tabular-nums}[hidd
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #top{background:var(--gr);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 54px}
 #bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px}
-#loc{font-size:14px;line-height:1.2;color:#d5ebe1;font-weight:500}#locs{list-style:none;margin:10px 0 0;padding:0}#locs li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}#locs b{font-size:18px;overflow-wrap:anywhere}#locs small{display:block;font-size:14px;font-weight:500;color:var(--act)}#locs .btn{min-height:44px;padding:4px 14px}
+#loc{font-size:14px;line-height:1.2;color:#d5ebe1;font-weight:500}#lockb{background:var(--amb);color:var(--ambi);border-radius:18px;padding:14px 18px;margin-bottom:14px;font-weight:600;display:flex;gap:10px;align-items:center}#lockb svg{width:22px;height:22px}#add.off{opacity:.45;pointer-events:none}
+#pick li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line)}#pick .lk{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--act);display:grid;place-items:center}#pick .lk svg,#pick .li svg{width:20px;height:20px}#pick .lk.on{background:var(--gold);color:#3b2a00}#pick .li{color:var(--ambi);width:28px;display:grid;place-items:center}
+.menu{display:grid;gap:10px;margin-top:12px}.menu .btn{width:100%}.menu .red{color:var(--red);border-color:var(--red)}
+#ps label{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-weight:500}#ps input{width:24px;height:24px;min-height:24px;flex:none;accent-color:var(--act);margin:0}
+.sheet .lst li>*{display:block;min-height:0;width:auto;padding:0}
+.lst{list-style:none;margin:0;padding:0}.lst li{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.lst small{grid-column:1/-1;color:var(--mute);font-size:14px}.lst .del b{color:var(--red)}
+#locset{overflow-y:auto;display:none}#locset[open]{display:block;max-height:88dvh}
+#locs{list-style:none;margin:10px 0 0;padding:0}#locs li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}#locs b{font-size:18px;overflow-wrap:anywhere}#locs small{display:block;font-size:14px;font-weight:500;color:var(--act)}#locs .btn{min-height:44px;padding:4px 14px}
 #state{border:0;color:#fff;min-height:36px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;background:#ffffff1f;border-radius:99px;padding:4px 12px}
 #state::before{content:"";width:9px;height:9px;border-radius:9px;background:#7df0bb;flex:none}#state.w::before{background:var(--gold)}#state.e::before{background:#ff8a80}
 #days{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;margin-top:12px}
@@ -58,7 +65,7 @@ main.in{margin-top:-40px;position:relative}
 #none{padding:26px 0 14px;color:var(--mute);text-align:center}#more{margin-top:12px}
 #mh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}#mh .nav{background:var(--soft);color:var(--act)}
 #mt{font-size:clamp(34px,10vw,46px);font-weight:800;line-height:1.1;margin-top:14px}
-#pick label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-weight:400}
+#pick label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;font-weight:400}
 #pick input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--act);grid-row:1/3}
 #pick b{font-size:18px}#pick span{font-weight:600;line-height:1.3}#pick small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#pick i{grid-column:2/4;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}#pick i::after{content:"";display:block;height:100%;width:var(--w);background:var(--act);border-radius:6px}
 #quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#quick button{min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--act);font-weight:600;padding:4px 16px}#out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#out button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:17px;padding:8px}#xmsg{margin-top:10px}
@@ -95,6 +102,7 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <section id="join" class="card" style="margin-bottom:14px" hidden><h3>ഈ ആപ്പ് കണക്റ്റ് ആയിട്ടില്ല</h3>
 <p class="sub">നിങ്ങൾക്ക് കിട്ടിയ ലിങ്ക് ഇവിടെ ഒരിക്കൽ പേസ്റ്റ് ചെയ്താൽ മതി. എൻട്രികൾ തനിയെ വരും.</p>
 <input id="jl" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="ലിങ്ക് പേസ്റ്റ് ചെയ്യുക" aria-label="കണക്ഷൻ ലിങ്ക്" style="margin:12px 0 0"><button id="jb" type="button" class="btn pri wide" style="margin-top:10px">കോപ്പി ചെയ്ത ലിങ്ക് എടുക്കുക</button><p id="jm" role="status"></p></section>
+<div id="lockb" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>ഈ ദിവസം ലോക്ക് ചെയ്തിരിക്കുന്നു. എൻട്രി ചേർക്കാനോ മാറ്റാനോ പറ്റില്ല.</span></div>
 <form id="add" class="card" autocomplete="off">
 <label>അക്കൗണ്ട് നമ്പർ<input id="acc" class="num" inputmode="numeric" maxlength="5" enterkeyhint="next"></label>
 <label>തുക (₹)<input id="amt" class="num" inputmode="numeric" maxlength="7" enterkeyhint="done"></label>
@@ -124,10 +132,12 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <section class="card" id="alog"><details><summary>അഡ്മിൻ<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></summary>
 <form id="af" class="st" autocomplete="off"><label id="aul">Google Script ലിങ്ക്<input id="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
 <label>അഡ്മിൻ കോഡ്<input id="akey" autocapitalize="off" spellcheck="false"></label><button class="btn wide">തുറക്കുക</button><p id="amsg" role="status"></p></form></details></section>
-<div id="adm" hidden><section class="card"><h3>ലൊക്കേഷനുകൾ</h3><p class="sub">ഓരോ ലൊക്കേഷനിലുള്ളവർക്കും അവിടത്തെ എൻട്രികൾ മാത്രമേ കാണൂ.</p><ul id="locs"></ul>
-<form id="lf" class="st" autocomplete="off"><input id="ln" maxlength="30" placeholder="പുതിയ ലൊക്കേഷന്റെ പേര്" aria-label="പുതിയ ലൊക്കേഷന്റെ പേര്"><button class="btn pri wide">ലൊക്കേഷൻ ചേർക്കുക</button><p id="lmsg" role="status"></p></form></section>
-<section class="card"><h3>പഴയ എക്സൽ ചേർക്കുക</h3><p class="sub">ഇപ്പോൾ തുറന്നിരിക്കുന്ന ലൊക്കേഷനിൽ, എൻട്രി ഇല്ലാത്ത ദിവസങ്ങൾ മാത്രം ചേരും.</p>
+<section class="card" id="mg" hidden><h3 id="mgt"></h3><div class="menu"><button id="mlog" class="btn">തിരുത്തൽ രേഖ</button><button id="mlink" class="btn">കളക്ഷൻ ചെയ്യുന്നവർക്കുള്ള ലിങ്ക്</button><button id="mrek" class="btn red">കളക്ഷൻ ലിങ്ക് മാറ്റുക</button></div><p id="mmsg" role="status" style="margin-top:8px"></p></section>
+<section class="card" id="impc" hidden><h3>പഴയ എക്സൽ ചേർക്കുക</h3><p class="sub">ഇപ്പോൾ തുറന്നിരിക്കുന്ന ലൊക്കേഷനിൽ, എൻട്രി ഇല്ലാത്ത ദിവസങ്ങൾ മാത്രം ചേരും.</p>
 <input id="file" type="file" accept=".xlsx" aria-label="എക്സൽ ഫയൽ" style="margin:12px 0 6px"><p id="fmsg" role="status"></p></section>
+<div id="adm" hidden><section class="card"><div class="sh"><h3>എല്ലാ ലൊക്കേഷനും</h3><button id="trel" class="btn" style="width:auto;border-radius:12px">പുതുക്കുക</button></div><p id="tsum" class="num" style="font-size:32px;font-weight:800;line-height:1.2;margin-top:6px"></p><p id="tsub" class="sub"></p><ul id="tl" class="lst num" style="margin-top:10px"></ul></section>
+<section class="card"><h3>ലൊക്കേഷനുകൾ</h3><p class="sub">ഓരോ ലൊക്കേഷനിലുള്ളവർക്കും അവിടത്തെ എൻട്രികൾ മാത്രമേ കാണൂ.</p><ul id="locs"></ul>
+<form id="lf" class="st" autocomplete="off"><input id="ln" maxlength="30" placeholder="പുതിയ ലൊക്കേഷന്റെ പേര്" aria-label="പുതിയ ലൊക്കേഷന്റെ പേര്"><button class="btn pri wide">ലൊക്കേഷൻ ചേർക്കുക</button><p id="lmsg" role="status"></p></form></section>
 <button id="aout" class="btn wide" style="margin-top:14px">ഈ ഫോണിലെ അഡ്മിൻ അടയ്ക്കുക</button></div>
 </div>
 </main>
@@ -145,7 +155,13 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <div class="seg"><button id="s1">കഴിഞ്ഞ കളക്ഷൻ</button><button id="s7">ഒരാഴ്ച</button></div><p id="dmsg" class="sub"></p><ul id="dlist" class="num"></ul></dialog>
 <dialog id="his" class="sheet"><div class="sh"><h2>അക്കൗണ്ട് ഹിസ്റ്ററി</h2><button id="hx" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <label>അക്കൗണ്ട് നമ്പർ<input id="hacc" class="num" inputmode="numeric" maxlength="5"></label><div><p id="htot" class="num"></p><p id="hmsg" class="sub"></p></div><ul id="hlist" class="num"></ul></dialog>
-<dialog id="sw"><form method="dialog"><h2>ലൊക്കേഷൻ മാറണോ?</h2><p id="swt"></p><div class="row"><button class="btn" value="no">വേണ്ട</button><button class="btn pri" value="yes">മാറുക</button></div></form></dialog>
+<dialog id="sw"><form method="dialog"><h2 id="swh"></h2><p id="swt"></p><div class="row"><button class="btn" value="no">വേണ്ട</button><button class="btn pri" value="yes" id="swy"></button></div></form></dialog>
+<dialog id="lg" class="sheet"><div class="sh"><h2>തിരുത്തൽ രേഖ</h2><button id="lgx" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="lgm" class="sub"></p><ul id="lgl" class="num lst"></ul></dialog>
+<dialog id="locset"><div class="sh"><h2 id="lst"></h2><button id="lsx" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="menu"><button id="l1" class="btn pri">കളക്ഷൻ ലിങ്ക് അയയ്ക്കുക</button><button id="l2" class="btn pri">ഹെഡ് ലിങ്ക് അയയ്ക്കുക</button></div>
+<h3 style="margin-top:18px">ഹെഡിന് എന്തൊക്കെ പറ്റണം</h3><div id="ps"></div>
+<h3 style="margin-top:18px">ലിങ്ക് മാറ്റൽ</h3><p class="sub">ഒരാൾ ജോലി വിട്ടാൽ ലിങ്ക് മാറ്റുക. പഴയ ലിങ്ക് ഉടനെ റദ്ദാകും.</p><div class="menu"><button id="l3" class="btn red">കളക്ഷൻ ലിങ്ക് മാറ്റുക</button><button id="l4" class="btn red">ഹെഡ് ലിങ്ക് മാറ്റുക</button></div>
+<form id="rnf" class="st"><label>പേര് മാറ്റുക<input id="rn" maxlength="30" autocomplete="off" style="font-size:18px"></label><button class="btn">പേര് സേവ് ചെയ്യുക</button></form><p id="lsm" role="status"></p></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">തിരികെ</button></div>
 <script>
 // makeXlsx([{date:'2026-12-25', rows:[[account, amount], ...]}, ...]) -> Uint8Array
@@ -221,16 +237,18 @@ let sel=today(),was=sel,showAll=false,off=new Set(),cur=null,toastT,undoF;
 let conn=load('rc.conn',null);
 // each location keeps its own entries on the phone: 'rc.' for the first one, 'rc.<id>.' for others
 const nsOf=id=>id==='main'?'rc.':'rc.'+id+'.',LID=conn?.id||'main',NS=nsOf(LID),place=()=>conn?conn.name||(LID==='main'?'Kizhisseri':''):'';
-let days={},box=load(NS+'box',{}),rev=load(NS+'rev',0),issue='',fails=0,retryT,busy=false,again=false,synced=false;
+let adm=load('rc.adm',null),locs=[],days={},box=load(NS+'box',{}),rev=load(NS+'rev',0),locks=load(NS+'locks',[]),issue='',fails=0,retryT,busy=false,again=false,synced=false;
 try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(NS+'d.'))days[k.slice(NS.length+2)]=load(k,{})}}catch{}
 
 const rowsOf=d=>Object.entries(days[d]||{}).filter(([,r])=>!r[3]).map(([i,r])=>({i,d,a:r[0],m:r[1],t:r[2]})).sort((x,y)=>x.t-y.t||(x.i<y.i?-1:1));
+const locked=d=>locks.includes(d),free=()=>Object.keys(box).filter(i=>!locked(box[i])),LK=on=>'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="'+(on?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.500-2')+'"/></svg>'.replace('7.500','7.5');
 const sum=l=>l.reduce((s,r)=>s+r.m,0),month=()=>sel.slice(0,7);
 const chosen=()=>Object.keys(days).filter(d=>d.startsWith(month())&&!off.has(d)&&rowsOf(d).length).sort().map(d=>({date:d,rows:rowsOf(d).map(r=>[r.a,r.m])}));
 
 const linkOf=l=>'#c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify([conn.url,l.key,l.id,l.name]))))),link=()=>linkOf({key:conn.key,id:LID,name:place()});
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let ask=null,hideI=load('rc.noinst',0);
 // iPhone keeps a Home Screen app's storage apart from Safari's. Leave the connection where the new icon can pick it up once.
+const sure=(h,t,y,yes,no)=>{const w=$('sw');$('swh').textContent=h;$('swt').textContent=t;$('swy').textContent=y;w.returnValue='';w.onclose=()=>{w.returnValue==='yes'?yes():no?.()};w.showModal()};
 let handed='';function hand(){const v=link().slice(3);if(handed===v)return;handed=v;
   document.cookie='snpc='+v+';path='+location.pathname+';max-age=86400;secure;samesite=strict';
   try{caches.open('snp-conn').then(c=>c.put('conn',new Response(v))).catch(()=>{})}catch{}}
@@ -238,7 +256,7 @@ async function pick(){let v=/(?:^|; )snpc=([^;]+)/.exec(document.cookie)?.[1];
   if(!v)try{const c=await caches.match('conn',{cacheName:'snp-conn'});v=c&&await c.text()}catch{}
   if(v&&!conn)use(v);if(alone&&v)document.cookie='snpc=;path='+location.pathname+';max-age=0'}
 function use(v){try{const[u,k,id='main',n='']=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(v)))));if(!okUrl(u)||typeof k!=='string'||!/^[a-z0-9]{1,12}$/.test(id))return false;
-  if(conn&&id!==LID){$('swt').textContent='ഈ ലിങ്ക് '+(n||'മറ്റൊരു ലൊക്കേഷൻ')+' എന്ന ലൊക്കേഷന്റേതാണ്. ഇപ്പോൾ '+place()+' ആണ് തുറന്നിരിക്കുന്നത്.';$('sw').onclose=()=>{if($('sw').returnValue==='yes')connect(u,k,id,n);else sync()};$('sw').returnValue='';$('sw').showModal()}
+  if(conn&&id!==LID){sure('ലൊക്കേഷൻ മാറണോ?','ഈ ലിങ്ക് '+(n||'മറ്റൊരു ലൊക്കേഷൻ')+' എന്ന ലൊക്കേഷന്റേതാണ്. ഇപ്പോൾ '+place()+' ആണ് തുറന്നിരിക്കുന്നത്.','മാറുക',()=>connect(u,k,id,n),sync)}
   else connect(u,k,id,n);return true}catch{return false}}
 const pasted=t=>{const m=/#c=([\w%+\/=.-]+)/.exec(t||'');const ok=!!m&&use(m[1]);$('jm').textContent=ok?'':'ഇത് ശരിയായ ലിങ്കല്ല. അഡ്മിൻ അയച്ചുതന്ന ലിങ്ക് മുഴുവനായി പേസ്റ്റ് ചെയ്യുക.';if(ok)$('jl').value=''};
 $('jl').oninput=()=>{if($('jl').value.trim())pasted($('jl').value)};
@@ -252,11 +270,11 @@ function inst(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;hideI=1;inst()});
 $('ibtn').onclick=async()=>{const a=ask;ask=null;try{await a.prompt();await a.userChoice}catch{}inst()};
 $('ix').onclick=()=>{hideI=1;save('rc.noinst',1);inst()};
-function state(){inst();const n=Object.keys(box).length;
-  const s=$('state');s.className=full?'e':!conn||n?'w':issue?'e':synced?'':'w';$('okc').hidden=!conn;$('okn').textContent=$('loc').textContent=place();
-  s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
+function state(){inst();const n=free().length,h=Object.keys(box).length-n,s=$('state');
+  s.className=full||(conn&&(h||issue&&!n))?'e':!conn||n||!synced?'w':'';$('okc').hidden=!conn;$('okn').textContent=$('loc').textContent=place();
+  s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':h?'ലോക്ക്: '+h+' എണ്ണം കയറിയില്ല':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
 function draw(){
-  const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
+  const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();$('lockb').hidden=!locked(sel);$('add').classList.toggle('off',locked(sel));$('add').inert=locked(sel);const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
   const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
   $('list').replaceChildren(...S.map(r=>{
     const li=document.createElement('li'),b=document.createElement('button'),[w,a,s,m]=['span','b','small','b'].map(t=>document.createElement(t));
@@ -271,7 +289,10 @@ function draw(){
   $('pick').replaceChildren(...ks.map((d,k)=>{
     const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),[x,y,z]=['span','b','i'].map(t=>document.createElement(t));
     c.type='checkbox';c.checked=!off.has(d);c.onchange=()=>{c.checked?off.delete(d):off.add(d);xl()};
-    x.textContent=dmy(d);const n=document.createElement('small');n.textContent=rowsOf(d).length+' എൻട്രി';x.append(n);y.textContent=rs(T[k]);z.style.setProperty('--w',T[k]/mx*100+'%');l.append(c,x,y,z);li.append(l);return li}));
+    x.textContent=dmy(d);const n=document.createElement('small');n.textContent=rowsOf(d).length+' എൻട്രി';x.append(n);y.textContent=rs(T[k]);z.style.setProperty('--w',T[k]/mx*100+'%');l.append(c,x,y,z);li.append(l);
+    if(can('lock')){const b=document.createElement('button');b.className='lk'+(locked(d)?' on':'');b.innerHTML=LK(locked(d));b.setAttribute('aria-label',dmy(d)+(locked(d)?' ലോക്ക് തുറക്കുക':' ലോക്ക് ചെയ്യുക'));b.onclick=()=>lockDay(d,!locked(d));li.append(b)}
+    else if(locked(d)){const q=document.createElement('span');q.className='li';q.innerHTML=LK(true);q.title='ലോക്ക്';li.append(q)}
+    return li}));
   xl();$('quick').hidden=ks.length<2;state();
 }
 const names=()=>{const o={},t={};for(const[i,r]of Object.entries(days[ND]||{})){const m=/^n-([a-z0-9]{5})-(.+)$/.exec(i);if(m&&!(t[m[1]]>r[2])){t[m[1]]=r[2];o[m[1]]=m[2].split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}}return o};
@@ -301,6 +322,7 @@ function hint(){const v=+$('acc').value,h=$('hint'),P=$('prevamt');h.className='
   h.textContent='ആദ്യമായി വരുന്ന നമ്പറാണ്. ഒന്നു നോക്കുക.'}
 const bad=(a,m)=>!/^[0-9]{5}$/.test(a)?'അക്കൗണ്ട് നമ്പർ 5 അക്കം വേണം.':!(+m>0)?'തുക അടിക്കുക.':'';
 function write(list){ // [[date,id,record]]
+  const n=list.length;list=list.filter(x=>!locked(x[0]));if(list.length<n)toast('ലോക്ക് ചെയ്ത ദിവസം മാറ്റാൻ പറ്റില്ല.');if(!list.length)return;
   const D=new Set;for(const[d,i,r]of list){(days[d]??={})[i]=r;box[i]=d;D.add(d)}
   for(const d of D)save(NS+'d.'+d,days[d]);save(NS+'box',box);draw();sync()}
 
@@ -308,31 +330,34 @@ async function sync(){
   if(!conn)return;if(busy){again=true;return}busy=true;again=false;const to=conn;
   try{
     for(let go=true;go;){
-      const ids=Object.keys(box).slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
+      const ids=free().slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
       const c=new AbortController,tm=setTimeout(()=>c.abort(),40000);
-      let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,since:rev,ops:sent}),signal:c.signal})).json()}finally{clearTimeout(tm)}
+      let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,since:rev,ops:sent,dev,v:2}),signal:c.signal})).json()}finally{clearTimeout(tm)}
       if(conn!==to)break;
+      if(j.error==='key'&&conn.prev){conn.key=conn.prev;delete conn.prev;save('rc.conn',conn);continue}
       if(j.error==='key'){issue='ലിങ്ക് മാറിയിട്ടുണ്ട്';break}
       if(!Array.isArray(j.rows))throw 0;
+      if(Array.isArray(j.locks)){locks=j.locks;save(NS+'locks',locks);conn.role=j.role;conn.perm=j.perm;delete conn.prev;save('rc.conn',conn)}
+      const held=new Set(j.held||[]);
       const same=new Set(sent.map(r=>r.join()));
-      for(const i of ids){const r=days[box[i]]?.[i];if(!r||same.has([i,box[i],...r].join()))delete box[i]}
+      for(const i of ids){if(held.has(i))continue;const r=days[box[i]]?.[i];if(!r||same.has([i,box[i],...r].join()))delete box[i]}
       const D=new Set;
       for(const[i,d,a,m,t,x]of j.rows)if(!box[i]&&/^\d{4}-\d\d-\d\d$/.test(d)){(days[d]??={})[i]=[+a,+m,+t,+x];D.add(d)}
       let ok=true;for(const d of D)ok=save(NS+'d.'+d,days[d])&&ok;
       fails=0;if(j.name&&j.id===LID&&(conn.name!==j.name||!conn.id)){conn.name=j.name;conn.id=j.id;save('rc.conn',conn)}
       rev=j.rev;if(ok)save(NS+'rev',rev);save(NS+'box',box);issue='';synced=true;
-      go=j.rev<j.total||Object.keys(box).length>0;
+      go=j.rev<j.total||free().length>0;
     }
   }catch{ // one lost reply is normal on a phone (screen off, download, weak signal): retry quietly before saying anything
     if(!document.hidden)fails++;clearTimeout(retryT);
     if(fails<4)retryT=setTimeout(sync,fails*2500+1000);
-    const n=Object.keys(box).length;
+    const n=free().length;
     issue=n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':fails<4?'':navigator.onLine===false?'നെറ്റ് ഇല്ല':'കണക്ഷൻ കിട്ടുന്നില്ല';
   }
   busy=false;draw();if(again)sync();
 }
 function tab(n){for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
-for(const i of[1,2,3])$('t'+i).onclick=()=>{tab(i);if(i===3)getLocs()};
+for(const i of[1,2,3])$('t'+i).onclick=()=>{tab(i);if(i===3){admin();getLocs();info();tots()}};
 const mgo=n=>{const d=D8(sel),t=today(),m=iso(new Date(d.getFullYear(),d.getMonth()+n,1));go(m.slice(0,7)===t.slice(0,7)?t:m)};
 $('mprev').onclick=()=>mgo(-1);$('mnext').onclick=()=>mgo(1);
 $('day').onclick=()=>{if(matchMedia('(pointer:fine)').matches)try{$('day').showPicker()}catch{}};
@@ -360,7 +385,7 @@ $('amt').oninput=()=>{$('amt').value=digits($('amt').value)};
 $('state').onclick=()=>{if(!conn){tab(3);return}fails=0;issue='';synced=false;state();sync()};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>go(today());$('day').onchange=()=>go($('day').value);
 $('find').oninput=draw;$('more').onclick=()=>{showAll=true;draw()};
-function edit(r){cur=r;$('eacc').value=r.a;$('eamt').value=r.m;$('emsg').textContent='';$('dlg').showModal()}
+function edit(r){if(locked(r.d)){toast('ലോക്ക് ചെയ്ത ദിവസം മാറ്റാൻ പറ്റില്ല.');return}cur=r;$('eacc').value=r.a;$('eamt').value=r.m;$('emsg').textContent='';$('dlg').showModal()}
 const put=(o,a,m,x)=>write([[o.d,o.i,[a,m,o.t,x]]]);
 $('ed').onsubmit=e=>{e.preventDefault();const a=digits($('eacc').value),m=digits($('eamt').value),b=bad(a,m),o=cur;if(b){$('emsg').textContent=b;return}
   $('dlg').close();put(o,+a,+m,0);toast('തിരുത്തി.',()=>put(o,o.a,o.m,0))};
@@ -392,29 +417,70 @@ function connect(url,key,id='main',name=''){
     conn={url,key,id,name};save('rc.conn',conn);
     history.replaceState(null,'',location.pathname+(IOS&&!alone?linkOf(conn):''));location.reload();return}
   if(conn?.url!==url){rev=0;save(NS+'rev',0);for(const d in days)for(const i in days[d])box[i]=d;save(NS+'box',box)}
-  conn={url,key,id,name:name||conn?.name||''};synced=false;issue='';save('rc.conn',conn);draw();return sync()}
+  const was=conn&&conn.key!==key&&conn.url===url?conn.key:undefined;conn={...conn,url,key,id,name:name||conn?.name||''};if(was)conn.prev=was;synced=false;issue='';save('rc.conn',conn);draw();return sync()}
 // --- admin: the server checks the code; without it nothing here works
-let adm=load('rc.adm',null),locs=[];
+
 async function api(o,url,key){const c=new AbortController,t=setTimeout(()=>c.abort(),40000);try{return await(await fetch(url||conn.url,{method:'POST',body:JSON.stringify({...o,key:key||adm}),signal:c.signal})).json()}finally{clearTimeout(t)}}
+const can=p=>!!conn&&(!!adm||conn.role==='head'&&!!conn.perm?.[p]);
+const OLDG='ഇത് പ്രവർത്തിക്കാൻ Google-ലെ കോഡ് പുതുക്കണം.',NONET='കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും നോക്കുക.';
+const mine=o=>api({...o,id:LID},null,adm||conn.key); // as admin, or as this location's head
+let teamKey='',cl=null;
+async function send(l,say){const h=location.origin+location.pathname+linkOf(l);try{if(navigator.share)await navigator.share({url:h});else{await navigator.clipboard.writeText(h);say('ലിങ്ക് കോപ്പി ആയി.')}}catch{}}
 function admin(){
-  $('adm').hidden=!adm||!conn;$('alog').hidden=!!adm&&!!conn;$('aul').hidden=!!conn;if(!adm)return;
+  $('adm').hidden=!adm||!conn;$('alog').hidden=!!adm&&!!conn;$('aul').hidden=!!conn;$('impc').hidden=!can('imp');
+  $('mg').hidden=!(can('log')||can('link')||can('rekey'));$('mgt').textContent=place()+(adm?'':' - ഹെഡ്');$('mlog').hidden=!can('log');$('mlink').hidden=!!adm||!can('link');$('mrek').hidden=!!adm||!can('rekey');
+  if(!adm)return;
+  const me=locs.find(l=>l.id===LID);if(me&&conn.key!==me.key&&conn.key!==me.head){conn.key=me.key;save('rc.conn',conn);issue='';sync()}
   $('locs').replaceChildren(...locs.map(l=>{const li=document.createElement('li'),b=document.createElement('b'),o=document.createElement('button'),k=document.createElement('button');
     b.textContent=l.name;if(l.id===LID){const t=document.createElement('small');t.textContent='ഇപ്പോൾ തുറന്നിരിക്കുന്നു';b.append(t)}
     o.textContent='തുറക്കുക';o.className='btn';o.hidden=l.id===LID;o.onclick=()=>connect(conn.url,l.key,l.id,l.name);
-    k.textContent='ലിങ്ക്';k.className='btn pri';k.setAttribute('aria-label',l.name+' ലിങ്ക് അയയ്ക്കുക');
-    k.onclick=async()=>{const h=location.origin+location.pathname+linkOf(l);try{if(navigator.share)await navigator.share({url:h});else{await navigator.clipboard.writeText(h);$('lmsg').textContent=l.name+' ലിങ്ക് കോപ്പി ആയി.'}}catch{}};
+    k.textContent='ലിങ്ക് / ഹെഡ്';k.className='btn pri';k.setAttribute('aria-label',l.name+' ലിങ്ക്, ഹെഡ്');k.onclick=()=>locOpen(l);
     li.append(b,o,k);return li}));
 }
+const PN={log:'തിരുത്തൽ രേഖ കാണാം',lock:'ദിവസം ലോക്ക് ചെയ്യാം, തുറക്കാം',link:'കളക്ഷൻ ലിങ്ക് അയയ്ക്കാം',rekey:'കളക്ഷൻ ലിങ്ക് മാറ്റാം',imp:'പഴയ എക്സൽ ചേർക്കാം'};
+function locOpen(l){cl=l;$('lst').textContent=l.name;$('rn').value=l.name;$('lsm').textContent=l.head?'':OLDG;$('l2').hidden=$('l4').hidden=!l.head;
+  $('ps').replaceChildren(...Object.keys(PN).map(k=>{const b=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!l.perm?.[k];c.disabled=!l.perm;
+    c.onchange=()=>locAct({act:'perm',perm:{...cl.perm,[k]:c.checked}},'സേവ് ആയി.');b.append(c,PN[k]);return b}));
+  if(!$('locset').open)$('locset').showModal()}
+async function locAct(o,ok){const m=$('lsm');m.textContent='സേവ് ചെയ്യുന്നു…';try{const j=await api({...o,id:cl.id});
+    if(j.locs){locs=j.locs;const l=locs.find(l=>l.id===cl.id);if(l.id===LID&&conn.key===cl.key&&conn.key!==l.key){conn.key=l.key;save('rc.conn',conn)}
+      if(l.id===LID&&conn.name!==l.name){conn.name=l.name;save('rc.conn',conn)}admin();draw();locOpen(l);m.textContent=ok}
+    else m.textContent=j.error==='exists'?'ഈ പേരിൽ ലൊക്കേഷൻ ഉണ്ട്.':OLDG}catch{m.textContent=NONET;locOpen(cl);$('lsm').textContent=NONET}}
+$('lsx').onclick=()=>$('locset').close();$('l1').onclick=()=>send(cl,t=>$('lsm').textContent=t);$('l2').onclick=()=>send({...cl,key:cl.head},t=>$('lsm').textContent=t);
+$('l3').onclick=()=>sure('കളക്ഷൻ ലിങ്ക് മാറ്റണോ?',cl.name+': പഴയ ലിങ്കുള്ള എല്ലാ ഫോണും വിച്ഛേദിക്കപ്പെടും. തുടരുന്നവർക്ക് പുതിയ ലിങ്ക് അയയ്ക്കണം.','മാറ്റുക',()=>locAct({act:'rekey',which:'key'},'ലിങ്ക് മാറി. തുടരുന്നവർക്ക് പുതിയ കളക്ഷൻ ലിങ്ക് അയയ്ക്കുക.'));
+$('l4').onclick=()=>sure('ഹെഡ് ലിങ്ക് മാറ്റണോ?',cl.name+': പഴയ ഹെഡിന്റെ ഫോൺ വിച്ഛേദിക്കപ്പെടും. പുതിയ ഹെഡിന് പുതിയ ലിങ്ക് അയയ്ക്കണം.','മാറ്റുക',()=>locAct({act:'rekey',which:'head'},'ഹെഡ് ലിങ്ക് മാറി. പഴയ ഹെഡിന് കളക്ഷൻ ലിങ്കും അറിയാമെങ്കിൽ അതും മാറ്റുക.'));
+$('rnf').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim();if(n)locAct({act:'rename',name:n},'പേര് മാറ്റി.')};
+async function lockDay(d,on){try{const j=await mine({act:'lock',date:d,on});if(!j.locks){toast(j.error==='no'?'ഇതിന് അനുമതിയില്ല.':OLDG);return}
+    locks=j.locks;save(NS+'locks',locks);draw();toast(dmy(d)+(on?' ലോക്ക് ചെയ്തു.':' ലോക്ക് തുറന്നു.'));sync()}catch{toast(NONET)}}
+$('mlog').onclick=async()=>{$('lgl').replaceChildren();$('lgm').textContent='എടുക്കുന്നു…';$('lg').showModal();
+  try{const j=await mine({act:'log'});if(!j.log){$('lgm').textContent=j.error==='no'?'ഇതിന് അനുമതിയില്ല.':OLDG;return}
+    const N=names(),W={del:'ഒഴിവാക്കി',back:'തിരികെ ചേർത്തു',edit:'തിരുത്തി'};
+    $('lgm').textContent=j.log.length?place()+': അവസാനത്തെ '+j.log.length+' മാറ്റങ്ങൾ. പുതിയത് മുകളിൽ.':'ഇതുവരെ ആരും എൻട്രി മാറ്റിയിട്ടില്ല.';
+    $('lgl').replaceChildren(...j.log.map(([t,d,a,m,pa,pm,at,by])=>{const li=document.createElement('li'),x=document.createElement('span'),b=document.createElement('b'),z=document.createElement('small');
+      li.className=t;x.textContent=t==='edit'&&pa!==a?pa+' → '+a:a;b.textContent=t==='edit'&&pm!==m?rs(+pm)+' → '+rs(+m):rs(+m);
+      z.textContent=[W[t],dmy(d)+'-ലെ എൻട്രി',by?(N[by]||'പേരില്ലാത്ത ഫോൺ ('+by+')'):'ആരെന്ന് അറിയില്ല',at?new Date(+at).toLocaleString('en-IN',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · ');
+      li.append(x,b,z);return li}))}catch{$('lgm').textContent=NONET}};
+$('lgx').onclick=()=>$('lg').close();
+$('mlink').onclick=()=>teamKey?send({key:teamKey,id:LID,name:place()},t=>$('mmsg').textContent=t):info();
+$('mrek').onclick=()=>sure('കളക്ഷൻ ലിങ്ക് മാറ്റണോ?','പഴയ ലിങ്കുള്ള എല്ലാ കളക്ഷൻ ഫോണും വിച്ഛേദിക്കപ്പെടും. തുടരുന്നവർക്ക് പുതിയ ലിങ്ക് അയയ്ക്കണം.','മാറ്റുക',async()=>{try{const j=await mine({act:'rekey'});if(j.key){teamKey=j.key;$('mmsg').textContent='ലിങ്ക് മാറി. തുടരുന്നവർക്ക് പുതിയ ലിങ്ക് അയയ്ക്കുക.'}else $('mmsg').textContent='ഇതിന് അനുമതിയില്ല.'}catch{$('mmsg').textContent=NONET}});
+async function info(){if(adm||!can('link'))return;try{teamKey=(await mine({act:'info'})).key||''}catch{$('mmsg').textContent=NONET}}
+async function tots(){if(!adm||!conn)return;$('tsub').textContent='എടുക്കുന്നു…';
+  try{const j=await api({act:'totals',month:month()});if(!j.totals){$('tsub').textContent=OLDG;return}
+    const g=l=>Object.values(l.days).reduce((s,x)=>s+x[0],0),D=l=>l.days[sel]||[0,0];
+    $('tsum').textContent=rs(j.totals.reduce((s,l)=>s+D(l)[0],0));$('tsub').textContent=dmy(sel)+'. '+$('mname').textContent+' മൊത്തം '+rs(j.totals.reduce((s,l)=>s+g(l),0));
+    $('tl').replaceChildren(...j.totals.map(l=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b'),z=document.createElement('small');a.textContent=l.name;a.style.fontWeight=600;b.textContent=rs(D(l)[0]);z.textContent=D(l)[1]+' എൻട്രി · ഈ മാസം '+rs(g(l));li.append(a,b,z);return li}))}
+  catch{$('tsub').textContent=NONET}}
+$('trel').onclick=tots;
 async function getLocs(){if(!adm||!conn)return;try{const j=await api({act:'list'});if(j.locs){locs=j.locs;admin()}else if(j.error==='key'){adm=null;save('rc.adm',null);admin()}}catch{$('lmsg').textContent='ലിസ്റ്റ് കിട്ടിയില്ല. നെറ്റ് നോക്കുക.'}}
 $('af').onsubmit=async e=>{e.preventDefault();const k=$('akey').value.trim(),u=conn?conn.url:$('url').value.trim(),m=$('amsg');
   if(!k||!okUrl(u)){m.textContent=k?'ലിങ്ക് /exec എന്ന് അവസാനിക്കണം.':'അഡ്മിൻ കോഡ് അടിക്കുക.';return}
   m.textContent='നോക്കുന്നു…';
   try{const j=await api({act:'list'},u,k);if(!j.locs){m.textContent='കോഡ് തെറ്റാണ്, അല്ലെങ്കിൽ Google-ലെ കോഡ് പുതുക്കിയിട്ടില്ല.';return}
-    adm=k;save('rc.adm',k);locs=j.locs;m.textContent='';$('akey').value='';if(!conn)connect(u,locs[0].key,locs[0].id,locs[0].name);admin()}
+    adm=k;save('rc.adm',k);locs=j.locs;m.textContent='';setTimeout(()=>{draw();tots()},0);$('akey').value='';if(!conn)connect(u,locs[0].key,locs[0].id,locs[0].name);admin()}
   catch{m.textContent='കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും നോക്കുക.'}};
 $('lf').onsubmit=async e=>{e.preventDefault();const n=$('ln').value.trim(),m=$('lmsg');if(!n){m.textContent='പേര് അടിക്കുക.';return}
-  m.textContent='ചേർക്കുന്നു…';try{const j=await api({act:'add',name:n});if(j.locs){locs=j.locs;$('ln').value='';m.textContent=n+' ചേർത്തു. "ലിങ്ക്" അമർത്തി അവിടെയുള്ളവർക്ക് അയയ്ക്കുക.';admin()}else m.textContent=j.error==='exists'?'ഈ പേരിൽ ലൊക്കേഷൻ ഉണ്ട്.':'ചേർക്കാൻ പറ്റിയില്ല.'}catch{m.textContent='കണക്ഷൻ കിട്ടിയില്ല. ലിസ്റ്റ് നോക്കിയ ശേഷം വീണ്ടും ശ്രമിക്കുക.';getLocs()}};
-$('aout').onclick=()=>{adm=null;locs=[];save('rc.adm',null);admin()};
+  m.textContent='ചേർക്കുന്നു…';try{const j=await api({act:'add',name:n});if(j.locs){locs=j.locs;$('ln').value='';m.textContent=n+' ചേർത്തു. "ലിങ്ക് / ഹെഡ്" അമർത്തി അവിടെയുള്ളവർക്ക് ലിങ്ക് അയയ്ക്കുക.';admin()}else m.textContent=j.error==='exists'?'ഈ പേരിൽ ലൊക്കേഷൻ ഉണ്ട്.':'ചേർക്കാൻ പറ്റിയില്ല.'}catch{m.textContent='കണക്ഷൻ കിട്ടിയില്ല. ലിസ്റ്റ് നോക്കിയ ശേഷം വീണ്ടും ശ്രമിക്കുക.';getLocs()}};
+$('aout').onclick=()=>{adm=null;locs=[];save('rc.adm',null);admin();draw()};
 function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;if(!IOS)history.replaceState(null,'',location.pathname);
   if(alone&&conn)return;return use(h.slice(3))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){roll();sync()}});addEventListener('online',sync);addEventListener('hashchange',fromLink);

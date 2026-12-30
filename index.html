@@ -508,8 +508,11 @@ const seen=t=>{if(!t)return'';const m=(Date.now()-t)/6e4;return m<15?'ഇപ്�
 const called=p=>plain(p.n)||'പേരില്ലാത്ത ഫോൺ';
 function got(j){if(!j.people){$('pmsg').textContent=j.error==='no'?'ഇതിന് അനുമതിയില്ല.':OLDG;return false}
   folk=j.people.filter(p=>adm||p.dev===dev||!p.a&&p.n[0]!=='~').sort((a,b)=>b.a-a.a||b.h-a.h||b.s-a.s);teamKey=j.key||'';$('pmsg').textContent='';
-  $('people').replaceChildren(...folk.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),i=document.createElement('i'),w=document.createElement('span'),n=document.createElement('b'),t=document.createElement('small'),e=document.createElement('em');
-    i.textContent=[...called(p)][0];n.textContent=called(p);t.textContent=[p.dev===dev?'ഈ ഫോൺ':'',p.h||p.a||p.p.all!==false?'':'സ്വന്തം മാത്രം കാണും',p.dev===dev?'':seen(p.s)].filter(Boolean).join(' · ');
+  // the same admin opened in Safari and from the icon is one person: one row, with a count so a stranger using the code still shows
+  const self=folk.find(p=>p.dev===dev),twin=p=>!!adm&&self&&p!==self&&p.a&&called(p)===called(self),more=folk.filter(twin).length;
+  if(adm){const open=folk.find(p=>p.a&&p.n&&p.n[0]!=='~'&&p.dev!==dev);if(open)setTimeout(()=>mine({act:'member',who:open.dev,set:{n:'~'+open.n}}).then(got).catch(()=>{}),0)}
+  $('people').replaceChildren(...folk.filter(p=>!twin(p)).map(p=>{const li=document.createElement('li'),b=document.createElement('button'),i=document.createElement('i'),w=document.createElement('span'),n=document.createElement('b'),t=document.createElement('small'),e=document.createElement('em');
+    i.textContent=[...called(p)][0];n.textContent=called(p);t.textContent=[p.dev===dev?'ഈ ഫോൺ'+(more?' · വേറെ '+more+' ഇടത്തും തുറന്നിട്ടുണ്ട്':'')+(adm?' · മറ്റുള്ളവർ കാണില്ല':''):'',p.h||p.a||p.p.all!==false?'':'സ്വന്തം മാത്രം കാണും',p.dev===dev?'':seen(p.s)].filter(Boolean).join(' · ');
     e.textContent=p.a?'അഡ്മിൻ':'ഹെഡ്';e.hidden=!p.a&&!p.h;w.append(n,t);b.append(i,w,e);b.insertAdjacentHTML('beforeend',SVG);b.onclick=()=>person(p);li.append(b);return li}));
   return true}
 async function info(){if(!conn)return;try{if(can('people'))got(await mine({act:'people'}));else if(can('link'))teamKey=(await mine({act:'info'})).key||''}catch{$('pmsg').textContent=NONET}}

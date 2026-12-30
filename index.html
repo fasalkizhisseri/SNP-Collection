@@ -151,7 +151,7 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <label>അഡ്മിൻ കോഡ്<input id="akey" autocapitalize="off" spellcheck="false"></label><button class="btn wide">തുറക്കുക</button><p id="amsg" role="status"></p></form></details></section>
 <button id="aout" class="btn wide" style="margin-top:14px" hidden>ഈ ഫോണിലെ അഡ്മിൻ അടയ്ക്കുക</button>
 </div>
-</main>
+<p id="ver" class="sub" style="text-align:center;margin:14px 0 0;font-size:13px"></p></main>
 <nav id="tabs"><div role="tablist">
 <button id="t1" role="tab" aria-controls="p1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>എൻട്രി</button>
 <button id="t2" role="tab" aria-controls="p2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>എക്സൽ</button>
@@ -284,7 +284,7 @@ function inst(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;hideI=1;inst()});
 $('ibtn').onclick=async()=>{const a=ask;ask=null;try{await a.prompt();await a.userChoice}catch{}inst()};
 $('ix').onclick=()=>{hideI=1;save('rc.noinst',1);inst()};
-function state(){inst();unsent();const n=free().length,h=Object.keys(box).length-n,s=$('state');
+function state(){$('ver').textContent=$('p3').hidden?'':'പതിപ്പ് '+V;inst();unsent();const n=free().length,h=Object.keys(box).length-n,s=$('state');
   s.className=full||(conn&&(h||issue&&!n))?'e':!conn||n||!synced?'w':'';$('okc').hidden=!conn;$('okn').textContent=$('loc').textContent=place();
   s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':h?'ലോക്ക്: '+h+' എണ്ണം കയറിയില്ല':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
 // entries that exist only on this phone must be impossible to miss
@@ -407,7 +407,7 @@ async function sync(){
   }
   busy=false;draw();if(again)sync();
 }
-function tab(n){door=false;for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
+function tab(n){door=false;setTimeout(state,0);for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
 for(const i of[1,2,3])$('t'+i).onclick=()=>{tab(i);if(i===3){$('nm').value=names()[dev]||'';admin();report();getLocs();info();tots()}};
 const mgo=n=>{const d=D8(sel),t=today(),m=iso(new Date(d.getFullYear(),d.getMonth()+n,1));go(m.slice(0,7)===t.slice(0,7)?t:m)};
 $('mprev').onclick=()=>mgo(-1);$('mnext').onclick=()=>mgo(1);
@@ -561,9 +561,18 @@ $('lf').onsubmit=async e=>{e.preventDefault();const n=$('ln').value.trim(),m=$('
 $('aout').onclick=()=>{adm=null;locs=[];save('rc.adm',null);admin();draw()};
 function fromLink(){const h=location.hash;if(!h.startsWith('#c='))return;if(!IOS)history.replaceState(null,'',location.pathname);
   if(alone&&conn)return;return use(h.slice(3))}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){roll();sync()}});addEventListener('online',sync);addEventListener('hashchange',fromLink);
-setInterval(()=>{roll();if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){roll();sync();fresh(1)}});addEventListener('online',sync);addEventListener('hashchange',fromLink);
+setInterval(()=>{roll();fresh();if(!document.hidden)sync()},20000);
+// phones keep an old copy of the page for a while: compare with the published one and reload when nothing is being typed
+const V='5edfad';let seenAt=0;
+async function fresh(now){if(document.hidden||!now&&Date.now()-seenAt<12e4)return;seenAt=Date.now();
+  try{const t=await(await fetch(location.pathname+'?v='+seenAt,{cache:'no-store'})).text(),n=/const V='(\w+)'/.exec(t)?.[1];
+    if(!n||n===V||sessionStorage.getItem('rc.v')===n)return;
+    for(let i=0;busy&&i<40;i++)await new Promise(r=>setTimeout(r,250));
+    if($('acc').value||$('amt').value||document.querySelector('dialog[open]')||document.activeElement?.matches('input:not(#acc)')){seenAt=Date.now()-1e5;return}
+    sessionStorage.setItem('rc.v',n);location.reload()}catch{}}
+
 tab(1);admin();$('nm').value=names()[dev]||'';draw();if(conn){if(!fromLink())sync()}else if(alone)pick().then(ok=>ok||fromLink());else if(!fromLink())pick();
-navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+fresh(1);navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 }
 </script></body></html>

@@ -320,7 +320,12 @@ function draw(){
     return li}));
   xl();$('quick').hidden=ks.length<2;state();
 }
-const names=()=>{const o={},t={};for(const[i,r]of Object.entries(days[ND]||{})){const m=/^n-([a-z0-9]{5})-(.+)$/.exec(i);if(m&&!(t[m[1]]>r[2])){t[m[1]]=r[2];o[m[1]]=m[2].split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}}return{...o,...srvNames}};
+const names=()=>{const o={},t={};for(const[i,r]of Object.entries(days[ND]||{})){const m=/^n-([a-z0-9]{5})-(.+)$/.exec(i);if(m&&!(t[m[1]]>r[2])){t[m[1]]=r[2];o[m[1]]=m[2].split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}}Object.assign(o,srvNames);for(const d in o)if(o[d][0]==='~'){if(adm||d===dev)o[d]=o[d].slice(1);else delete o[d]}return o};
+// an admin's name is stored with a leading ~ : other phones do not list or name that person
+const plain=n=>(n||'').replace(/^~/,''),secret=d=>!adm&&d!==dev&&(srvNames[d]||'')[0]==='~';let marking=false;
+// admin calls carry no phone identity on the server, so an admin renames this phone through the people list
+const rename=async n=>{if(!adm)return mine({act:'name',name:n});const j=await mine({act:'member',who:dev,set:{n}});return{name:j.people?.find(p=>p.dev===dev)?.n}};
+async function hideMe(){const n=conn?.me?.n;if(!adm||!n||n[0]==='~'||marking)return;marking=true;try{const j=await rename('~'+n);if(j.name){srvNames={...srvNames,[dev]:j.name};save(NS+'names',srvNames);conn.me.n=j.name;save('rc.conn',conn);save('rc.nm',j.name);draw();info()}}catch{}marking=false}
 const byWho=L=>{const N=names(),o={};let named=false;for(const r of L){const d=/^[a-z0-9]{10,}-([a-z0-9]{5})$/.exec(r.i)?.[1],n=N[d];if(n)named=true;o[n||'മറ്റുള്ളവ']=(o[n||'മറ്റുള്ളവ']||0)+r.m}
   return named?Object.entries(o).sort((a,b)=>(a[0]==='മറ്റുള്ളവ')-(b[0]==='മറ്റുള്ളവ')||b[1]-a[1]):[]};
 let span=1;
@@ -357,7 +362,7 @@ async function sync(){
     for(let go=true;go;){
       const ids=free().slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
       const c=new AbortController,tm=setTimeout(()=>c.abort(),40000);
-      let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,id:LID,since:rev,ops:sent,dev,tok,name:names()[dev]||load('rc.nm',''),adm,v:2}),signal:c.signal})).json()}finally{clearTimeout(tm)}
+      let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,id:LID,since:rev,ops:sent,dev,tok,name:srvNames[dev]||names()[dev]||load('rc.nm',''),adm,v:2}),signal:c.signal})).json()}finally{clearTimeout(tm)}
       if(conn!==to)break;
       if(j.error==='key'&&conn.prev){conn.key=conn.prev;delete conn.prev;save('rc.conn',conn);continue}
       if(j.error==='key'){if(conn.me){for(const d in days){let c=0;for(const i in days[d])if(!box[i]){delete days[d][i];c++}if(c)save(NS+'d.'+d,days[d])}rev=0;save(NS+'rev',0);delete conn.me;save('rc.conn',conn)}issue='ലിങ്ക് മാറിയിട്ടുണ്ട്';break}
@@ -369,7 +374,7 @@ async function sync(){
           if(had&&!now)for(const d in days){let c=0;for(const i in days[d])if(!i.endsWith('-'+dev)&&!box[i]){delete days[d][i];c++}if(c)save(NS+'d.'+d,days[d])}
           if(!had&&now)again0=true}
         else{conn.role=j.role;conn.perm=j.perm}
-        save('rc.conn',conn);if(j.me?.n)save('rc.nm',j.me.n)}
+        save('rc.conn',conn);if(j.me?.n)save('rc.nm',j.me.n);setTimeout(hideMe,0)}
       const held=new Set(j.held||[]);
       const same=new Set(sent.map(r=>r.join()));
       for(const i of ids){if(held.has(i))continue;const r=days[box[i]]?.[i];if(!r||same.has([i,box[i],...r].join()))delete box[i]}
@@ -412,7 +417,7 @@ $('brep').onclick=async()=>{const L=rowsOf(sel);if(!L.length){toast('ഈ ദി�
   const t=['*SNP Collection'+(place()?' - '+place():'')+'*',dmy(sel),'ടോട്ടൽ: '+rs(sum(L)),'എൻട്രി: '+L.length,...byWho(L).map(([n,m])=>n+': '+rs(m))].join('\n');
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('റിപ്പോർട്ട് കോപ്പി ആയി.')}}catch(e){if(e?.name!=='AbortError')toast('അയയ്ക്കാൻ പറ്റിയില്ല.')}};
 async function setName(v,say){v=v.trim();if(!v){say('പേര് അടിക്കുക.');return}
-  if(conn?.me){try{const j=await mine({act:'name',name:v});if(j.name){srvNames={...srvNames,[dev]:j.name};save(NS+'names',srvNames);conn.me.n=j.name;save('rc.conn',conn);$('nm').value=j.name;draw();say('പേര് സേവ് ആയി.')}else say(OLDG)}catch{say(NONET)}return}
+  if(conn?.me){try{const j=await rename((adm||conn.me.n?.[0]==='~'?'~':'')+v.replace(/^~+/,''));if(j.name){srvNames={...srvNames,[dev]:j.name};save(NS+'names',srvNames);conn.me.n=j.name;save('rc.conn',conn);$('nm').value=plain(j.name);draw();say('പേര് സേവ് ആയി.')}else say(OLDG)}catch{say(NONET)}return}
   const n=v.toLowerCase().replace(/\s+/g,'-');if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)||n.length>20){say('ഇംഗ്ലീഷ് അക്ഷരങ്ങളിൽ പേര് അടിക്കുക.');return}
   write([[ND,'n-'+dev+'-'+n,[10000,1,Date.now(),1]]]);say('പേര് സേവ് ആയി.')}
 $('nf').onsubmit=e=>{e.preventDefault();setName($('nm').value,t=>$('nmsg').textContent=t)};
@@ -482,9 +487,9 @@ function admin(){
 const HP={log:'തിരുത്തൽ രേഖ കാണാം',lock:'ദിവസം ലോക്ക് ചെയ്യാം, തുറക്കാം',people:'മറ്റുള്ളവർക്ക് എന്തൊക്കെ പറ്റണമെന്ന് തീരുമാനിക്കാം',link:'പുതിയ ആളെ ചേർക്കാം',imp:'പഴയ എക്സൽ ചേർക്കാം'},
   TP={all:'മറ്റുള്ളവർ പിരിച്ചതും കാണാം',edit:'സ്വന്തം എൻട്രി തിരുത്താം, ഒഴിവാക്കാം',xl:'എക്സൽ എടുക്കാം'};
 const seen=t=>{if(!t)return'';const m=(Date.now()-t)/6e4;return m<15?'ഇപ്പോൾ ഉപയോഗിക്കുന്നു':iso(new Date(t))===today()?'ഇന്ന് '+new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):dmy(iso(new Date(t)))+'-ന് തുറന്നു'};
-const called=p=>p.n||'പേരില്ലാത്ത ഫോൺ';
+const called=p=>plain(p.n)||'പേരില്ലാത്ത ഫോൺ';
 function got(j){if(!j.people){$('pmsg').textContent=j.error==='no'?'ഇതിന് അനുമതിയില്ല.':OLDG;return false}
-  folk=j.people.sort((a,b)=>b.a-a.a||b.h-a.h||b.s-a.s);teamKey=j.key||'';$('pmsg').textContent='';
+  folk=j.people.filter(p=>adm||p.dev===dev||!p.a&&p.n[0]!=='~').sort((a,b)=>b.a-a.a||b.h-a.h||b.s-a.s);teamKey=j.key||'';$('pmsg').textContent='';
   $('people').replaceChildren(...folk.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),i=document.createElement('i'),w=document.createElement('span'),n=document.createElement('b'),t=document.createElement('small'),e=document.createElement('em');
     i.textContent=[...called(p)][0];n.textContent=called(p);t.textContent=[p.dev===dev?'ഈ ഫോൺ':'',p.h||p.a||p.p.all!==false?'':'സ്വന്തം മാത്രം കാണും',p.dev===dev?'':seen(p.s)].filter(Boolean).join(' · ');
     e.textContent=p.a?'അഡ്മിൻ':'ഹെഡ്';e.hidden=!p.a&&!p.h;w.append(n,t);b.append(i,w,e);b.insertAdjacentHTML('beforeend',SVG);b.onclick=()=>person(p);li.append(b);return li}));
@@ -492,14 +497,14 @@ function got(j){if(!j.people){$('pmsg').textContent=j.error==='no'?'ഇതിന
 async function info(){if(!conn)return;try{if(can('people'))got(await mine({act:'people'}));else if(can('link'))teamKey=(await mine({act:'info'})).key||''}catch{$('pmsg').textContent=NONET}}
 function sw(txt,on,go,big){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.setAttribute('role','switch');c.checked=on;c.onchange=()=>go(c.checked);if(big)l.className='big';l.append(txt,c);return l}
 function person(p){one=p;const boss=!!adm,free=!p.a&&(boss||!p.h);$('pt').textContent=called(p);$('ps0').textContent=p.a?'അഡ്മിന് എല്ലാം ചെയ്യാം.':!free?'ഹെഡിന്റെ കാര്യങ്ങൾ അഡ്മിന് മാത്രമേ മാറ്റാൻ പറ്റൂ.':'';
-  $('pn').value=p.n;$('pf').hidden=!(free||boss);$('prm').hidden=!free||p.dev===dev;$('pm').textContent='';
+  $('pn').value=plain(p.n);$('pf').hidden=!(free||boss);$('prm').hidden=!free||p.dev===dev;$('pm').textContent='';
   $('ph').replaceChildren(...(boss&&!p.a?[sw('ഹെഡ്',!!p.h,v=>change({h:v}),true)]:[]));
   const S=p.h?HP:TP;$('pp').hidden=$('ps').hidden=!free;$('pp').textContent=called(p)+(p.h?' എന്ന ഹെഡിന്':'-ന്')+' എന്തൊക്കെ പറ്റണം';
   $('ps').replaceChildren(...Object.keys(S).map(k=>sw(S[k],!!p.p[k],v=>change({p:{[k]:v}}))));if(!$('per').open)$('per').showModal()}
 async function change(set){$('pm').textContent='സേവ് ചെയ്യുന്നു…';const w=one.dev;let m='സേവ് ആയി.';
   try{if(!got(await mine({act:'member',who:w,set})))m=$('pmsg').textContent}catch{m=NONET}
   person(folk.find(p=>p.dev===w)||one);$('pm').textContent=m;if(set.n){srvNames[w]=set.n;draw()}}
-$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(n)change({n})};$('px').onclick=()=>$('per').close();
+$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim().replace(/^~+/,'');if(n)change({n:(one.a?'~':'')+n})};$('px').onclick=()=>$('per').close();
 $('prm').onclick=()=>sure(called(one)+' - ഒഴിവാക്കണോ?','ഈ ഫോണിന് ഇനി എൻട്രികൾ കാണാനോ ചേർക്കാനോ പറ്റില്ല. പഴയ ലിങ്കും റദ്ദാകും. മറ്റുള്ളവരുടെ ഫോണുകൾ അങ്ങനെതന്നെ തുടരും, ഇയാൾ ചേർത്ത എൻട്രികളും ഉണ്ടാകും.','ഒഴിവാക്കുക',async()=>{const n=called(one);
   try{if(got(await mine({act:'remove',who:one.dev}))){$('per').close();toast(n+' - ഒഴിവാക്കി.');getLocs()}else $('pm').textContent=$('pmsg').textContent}catch{$('pm').textContent=NONET}});
 $('inv').onclick=()=>teamKey?send({key:teamKey,id:LID,name:place()},t=>$('pmsg').textContent=t):info();
@@ -513,7 +518,7 @@ $('mlog').onclick=async()=>{$('lgl').replaceChildren();$('lgm').textContent='എ
     $('lgm').textContent=j.log.length?place()+': അവസാനത്തെ '+j.log.length+' മാറ്റങ്ങൾ. പുതിയത് മുകളിൽ.':'ഇതുവരെ ആരും എൻട്രി മാറ്റിയിട്ടില്ല.';
     $('lgl').replaceChildren(...j.log.map(([t,d,a,m,pa,pm,at,by])=>{const li=document.createElement('li'),x=document.createElement('span'),b=document.createElement('b'),z=document.createElement('small');
       li.className=t;x.textContent=t==='edit'&&pa!==a?pa+' → '+a:a;b.textContent=t==='edit'&&pm!==m?rs(+pm)+' → '+rs(+m):rs(+m);
-      z.textContent=[W[t],dmy(d)+'-ലെ എൻട്രി',by?(N[by]||'പേരില്ലാത്ത ഫോൺ ('+by+')'):'ആരെന്ന് അറിയില്ല',at?new Date(+at).toLocaleString('en-IN',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · ');
+      z.textContent=[W[t],dmy(d)+'-ലെ എൻട്രി',by?(secret(by)?'അഡ്മിൻ':N[by]||'പേരില്ലാത്ത ഫോൺ ('+by+')'):'ആരെന്ന് അറിയില്ല',at?new Date(+at).toLocaleString('en-IN',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · ');
       li.append(x,b,z);return li}))}catch{$('lgm').textContent=NONET}};
 $('lgx').onclick=()=>$('lg').close();
 async function tots(){if(!adm||!conn)return;$('tsub').textContent='എടുക്കുന്നു…';

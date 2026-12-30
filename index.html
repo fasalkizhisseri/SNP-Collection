@@ -61,8 +61,8 @@ main.in{margin-top:-40px;position:relative}
 #lh div{position:relative}#lh svg{position:absolute;left:12px;top:12px;width:20px;height:20px;color:var(--mute)}#find{min-height:44px;padding-left:40px;border-radius:99px}
 #list,#pick{list-style:none;margin:10px 0 0;padding:0}
 #list li+li{border-top:1px solid var(--line)}
-#list button{width:100%;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;text-align:start;border:0;background:none;padding:6px 0;border-radius:8px}
-#list button b{font-size:19px;font-weight:700;display:block;line-height:1.25}#list small{color:var(--mute);font-size:14px;line-height:1.25}#list svg{width:18px;height:18px;color:var(--bd)}
+#list button{width:100%;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:14px;align-items:center;text-align:start;border:0;background:none;padding:6px 0;border-radius:8px}
+#list button b{font-size:19px;font-weight:700;display:block;line-height:1.25}#list small{color:var(--mute);font-size:14px;line-height:1.25}#list svg{width:20px;height:20px;color:var(--act)}#list.ro svg{visibility:hidden}
 #list .new{background:var(--soft);box-shadow:-8px 0 0 var(--soft),8px 0 0 var(--soft)}
 #none{padding:26px 0 14px;color:var(--mute);text-align:center}#more{margin-top:12px}
 #mh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}#mh .nav{background:var(--soft);color:var(--act)}
@@ -117,7 +117,7 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <button id="brep"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>റിപ്പോർട്ട് അയയ്ക്കുക</button></div>
 <section id="inst" class="card" hidden><div class="sh"><h3>ഫോണിൽ ആപ്പായി വെക്കാം</h3><button id="ix" aria-label="അടയ്ക്കുക"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p id="itxt" class="sub" style="margin:6px 0 0"></p><button id="ibtn" class="btn pri wide" style="margin-top:12px" hidden>ഇൻസ്റ്റാൾ ചെയ്യുക</button></section>
-<section class="card"><div id="lh"><h2>എൻട്രികൾ</h2><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find" class="num" inputmode="numeric" placeholder="നമ്പർ" aria-label="നമ്പർ തിരയുക"></div></div>
+<section class="card"><div id="lh"><h2>എൻട്രികൾ</h2><div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find" class="num" inputmode="numeric" placeholder="തിരയുക" aria-label="അക്കൗണ്ട് നമ്പർ തിരയുക"></div></div><p id="ehint" class="sub" style="margin-top:6px">തെറ്റിയാൽ ആ എൻട്രിയിൽ തൊട്ട് തിരുത്താം, ഒഴിവാക്കാം.</p>
 <ol id="list" class="num"></ol><p id="none"></p><button id="more" class="btn wide" hidden>എല്ലാം കാണിക്കുക</button></section>
 </div>
 <div class="pg" id="p2" hidden>
@@ -299,10 +299,11 @@ function draw(){
   $('t2').hidden=!may('xl');if($('t2').hidden&&!$('p2').hidden)tab(1);$('namec').style.display=conn&&synced&&conn.me&&!conn.me.n?'grid':'none';
   const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();$('lockb').hidden=!locked(sel);$('add').classList.toggle('off',locked(sel));$('add').inert=locked(sel);const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
   const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
-  $('list').replaceChildren(...S.map(r=>{
+  const NM=names();$('list').replaceChildren(...S.map(r=>{
     const li=document.createElement('li'),b=document.createElement('button'),[w,a,s,m]=['span','b','small','b'].map(t=>document.createElement(t));
     a.textContent=r.a;m.textContent=rs(r.m);s.textContent=r.t<1e12?'':new Date(r.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
-    w.append(a,s);b.append(w,m);b.insertAdjacentHTML('beforeend',SVG);if(r===S[0]&&Date.now()-r.t<4000){b.className='new';setTimeout(()=>b.className='',4000)}b.setAttribute('aria-label',r.a+', '+rs(r.m)+', തിരുത്തുക');b.onclick=()=>edit(r);li.append(b);return li}));
+    {const by=/-([a-z0-9]{5})$/.exec(r.i)?.[1],n=by!==dev&&NM[by];if(n)s.textContent+=(s.textContent?' · ':'')+n}w.append(a,s);b.append(w,m);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>');if(r===S[0]&&Date.now()-r.t<4000){b.className='new';setTimeout(()=>b.className='',4000)}b.setAttribute('aria-label',r.a+', '+rs(r.m)+(may('edit')?', തിരുത്തുക, ഒഴിവാക്കുക':''));b.onclick=()=>edit(r);li.append(b);return li}));
+  const ed=may('edit')&&!locked(sel);$('ehint').hidden=!ed||!L.length;$('list').classList.toggle('ro',!ed);
   $('more').hidden=S.length===F.length;$('none').hidden=F.length>0;
   $('none').textContent=q?'ഈ നമ്പർ ഈ ദിവസം ഇല്ല.':'ഈ ദിവസം എൻട്രി ഇല്ല. മുകളിൽ അടിച്ചു തുടങ്ങാം.';
   const ks=Object.keys(days).filter(d=>d.startsWith(month())&&rowsOf(d).length).sort();

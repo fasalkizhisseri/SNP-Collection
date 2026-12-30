@@ -302,8 +302,8 @@ function draw(){
   const NM=names();$('list').replaceChildren(...S.map(r=>{
     const li=document.createElement('li'),b=document.createElement('button'),[w,a,s,m]=['span','b','small','b'].map(t=>document.createElement(t));
     a.textContent=r.a;m.textContent=rs(r.m);s.textContent=r.t<1e12?'':new Date(r.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
-    {const by=/-([a-z0-9]{5})$/.exec(r.i)?.[1],n=by!==dev&&NM[by];if(n)s.textContent+=(s.textContent?' · ':'')+n}w.append(a,s);b.append(w,m);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>');if(r===S[0]&&Date.now()-r.t<4000){b.className='new';setTimeout(()=>b.className='',4000)}b.setAttribute('aria-label',r.a+', '+rs(r.m)+(may('edit')?', തിരുത്തുക, ഒഴിവാക്കുക':''));b.onclick=()=>edit(r);li.append(b);return li}));
-  const ed=may('edit')&&!locked(sel);$('ehint').hidden=!ed||!L.length;$('list').classList.toggle('ro',!ed);
+    {const by=/-([a-z0-9]{5})$/.exec(r.i)?.[1],n=by!==dev&&NM[by];if(n)s.textContent+=(s.textContent?' · ':'')+n}w.append(a,s);b.append(w,m);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>');if(!owns(r))b.lastChild.style.visibility='hidden';if(r===S[0]&&Date.now()-r.t<4000){b.className='new';setTimeout(()=>b.className='',4000)}b.setAttribute('aria-label',r.a+', '+rs(r.m)+(may('edit')&&owns(r)?', തിരുത്തുക, ഒഴിവാക്കുക':''));b.onclick=()=>edit(r);li.append(b);return li}));
+  const ed=may('edit')&&!locked(sel);$('ehint').hidden=!ed||!L.some(owns);$('ehint').textContent=L.every(owns)?'തെറ്റിയാൽ ആ എൻട്രിയിൽ തൊട്ട് തിരുത്താം, ഒഴിവാക്കാം.':'നിങ്ങൾ ചേർത്തത് തെറ്റിയാൽ അതിൽ തൊട്ട് തിരുത്താം, ഒഴിവാക്കാം.';$('list').classList.toggle('ro',!ed);
   $('more').hidden=S.length===F.length;$('none').hidden=F.length>0;
   $('none').textContent=q?'ഈ നമ്പർ ഈ ദിവസം ഇല്ല.':'ഈ ദിവസം എൻട്രി ഇല്ല. മുകളിൽ അടിച്ചു തുടങ്ങാം.';
   const ks=Object.keys(days).filter(d=>d.startsWith(month())&&rowsOf(d).length).sort();
@@ -425,7 +425,7 @@ $('amt').oninput=()=>{$('amt').value=digits($('amt').value)};
 $('state').onclick=()=>{if(!conn){tab(3);return}fails=0;issue='';synced=false;state();sync()};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>go(today());$('day').onchange=()=>go($('day').value);
 $('find').oninput=draw;$('more').onclick=()=>{showAll=true;draw()};
-function edit(r){if(!may('edit')){toast('എൻട്രി തിരുത്താൻ ഹെഡിനോട് പറയുക.');return}if(locked(r.d)){toast('ലോക്ക് ചെയ്ത ദിവസം മാറ്റാൻ പറ്റില്ല.');return}cur=r;$('eacc').value=r.a;$('eamt').value=r.m;$('emsg').textContent='';$('dlg').showModal()}
+function edit(r){if(!may('edit')){toast('എൻട്രി തിരുത്താൻ ഹെഡിനോട് പറയുക.');return}if(!owns(r)){toast('ഇത് '+(names()[/-([a-z0-9]{5})$/.exec(r.i)?.[1]]||'മറ്റൊരാൾ')+' ചേർത്ത എൻട്രിയാണ്. മാറ്റാൻ ഹെഡിനോട് പറയുക.');return}if(locked(r.d)){toast('ലോക്ക് ചെയ്ത ദിവസം മാറ്റാൻ പറ്റില്ല.');return}cur=r;$('eacc').value=r.a;$('eamt').value=r.m;$('emsg').textContent='';$('dlg').showModal()}
 const put=(o,a,m,x)=>write([[o.d,o.i,[a,m,o.t,x]]]);
 $('ed').onsubmit=e=>{e.preventDefault();const a=digits($('eacc').value),m=digits($('eamt').value),b=bad(a,m),o=cur;if(b){$('emsg').textContent=b;return}
   $('dlg').close();put(o,+a,+m,0);toast('തിരുത്തി.',()=>put(o,o.a,o.m,0))};
@@ -462,6 +462,7 @@ function connect(url,key,id='main',name=''){
 
 async function api(o,url,key){const c=new AbortController,t=setTimeout(()=>c.abort(),40000);try{return await(await fetch(url||conn.url,{method:'POST',body:JSON.stringify({id:LID,...o,key:key||adm,adm:key||adm,dev,tok}),signal:c.signal})).json()}finally{clearTimeout(t)}}
 const can=p=>!!conn&&(!!adm||!!conn.me?.h&&!!conn.me.p?.[p])||!!conn&&!conn.me&&conn.role==='head'&&!!conn.perm?.[p],may=p=>!!adm||!conn?.me||!!conn.me.h||conn.me.p?.[p]!==false;
+const owns=r=>!!adm||!conn?.me||!!conn.me.h||r.i.endsWith('-'+dev); // collectors change only what they entered; head and admin change anything
 const OLDG='ഇത് പ്രവർത്തിക്കാൻ Google-ലെ കോഡ് പുതുക്കണം.',NONET='കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും നോക്കുക.';
 const mine=o=>api({...o,id:LID},null,adm||conn.key);
 let teamKey='',folk=[],one=null,cl=null;
@@ -478,7 +479,7 @@ function admin(){
     li.append(b,o,k);return li}));
 }
 const HP={log:'തിരുത്തൽ രേഖ കാണാം',lock:'ദിവസം ലോക്ക് ചെയ്യാം, തുറക്കാം',people:'മറ്റുള്ളവർക്ക് എന്തൊക്കെ പറ്റണമെന്ന് തീരുമാനിക്കാം',link:'പുതിയ ആളെ ചേർക്കാം',imp:'പഴയ എക്സൽ ചേർക്കാം'},
-  TP={all:'മറ്റുള്ളവർ പിരിച്ചതും കാണാം',edit:'എൻട്രി തിരുത്താം, ഒഴിവാക്കാം',xl:'എക്സൽ എടുക്കാം'};
+  TP={all:'മറ്റുള്ളവർ പിരിച്ചതും കാണാം',edit:'സ്വന്തം എൻട്രി തിരുത്താം, ഒഴിവാക്കാം',xl:'എക്സൽ എടുക്കാം'};
 const seen=t=>{if(!t)return'';const m=(Date.now()-t)/6e4;return m<15?'ഇപ്പോൾ ഉപയോഗിക്കുന്നു':iso(new Date(t))===today()?'ഇന്ന് '+new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):dmy(iso(new Date(t)))+'-ന് തുറന്നു'};
 const called=p=>p.n||'പേരില്ലാത്ത ഫോൺ';
 function got(j){if(!j.people){$('pmsg').textContent=j.error==='no'?'ഇതിന് അനുമതിയില്ല.':OLDG;return false}

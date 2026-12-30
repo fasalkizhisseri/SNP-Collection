@@ -366,7 +366,7 @@ async function sync(){
   if(!conn)return;if(busy){again=true;return}busy=true;again=false;const to=conn;
   try{
     for(let go=true;go;){
-      const ids=free().slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
+      const ids=conn.fresh?[]:free().slice(0,400),sent=ids.map(i=>[i,box[i],...(days[box[i]]?.[i]||[])]).filter(r=>r.length===6);
       const c=new AbortController,tm=setTimeout(()=>c.abort(),40000);
       let j;try{j=await(await fetch(to.url,{method:'POST',body:JSON.stringify({key:to.key,id:LID,since:rev,ops:sent,dev,tok,name:srvNames[dev]||names()[dev]||load('rc.nm',''),adm,v:2}),signal:c.signal})).json()}finally{clearTimeout(tm)}
       if(conn!==to)break;
@@ -388,6 +388,9 @@ async function sync(){
       for(const[i,d,a,m,t,x]of j.rows)if(!box[i]&&/^\d{4}-\d\d-\d\d$/.test(d)){(days[d]??={})[i]=[+a,+m,+t,+x];D.add(d)}
       let ok=true;for(const d of D)ok=save(NS+'d.'+d,days[d])&&ok;
       fails=0;if(j.name&&j.id===LID&&(conn.name!==j.name||!conn.id)){conn.name=j.name;conn.id=j.id;save('rc.conn',conn)}
+      if(conn.fresh&&j.rev>=j.total){const X={};for(const d of new Set(Object.values(box)))X[d]=Object.entries(days[d]||{}).filter(([i,q])=>i[0]==='x'&&!box[i]&&!q[3]);
+        for(const[i,d]of Object.entries(box)){const q=days[d]?.[i],n=q&&!q[3]?X[d].findIndex(([,z])=>z[0]===q[0]&&z[1]===q[1]):-1;if(n>=0){X[d].splice(n,1);delete days[d][i];delete box[i];ok=save(NS+'d.'+d,days[d])&&ok}}
+        delete conn.fresh;save('rc.conn',conn)}
       rev=again0?0:j.rev;if(ok)save(NS+'rev',rev);save(NS+'box',box);issue='';synced=true;
       go=again0||j.rev<j.total||free().length>0;
     }
@@ -466,10 +469,10 @@ function connect(url,key,id='main',name=''){
   if(id!==LID){ // another location: its own storage, then start afresh
     if(conn&&Object.keys(box).length){toast('ആദ്യം ഇവിടത്തെ എൻട്രികൾ സേവ് ആകട്ടെ.');return}
     if(!conn){const b={};for(const d in days){save(N+'d.'+d,days[d]);for(const i in days[d])b[i]=d;try{localStorage.removeItem(NS+'d.'+d)}catch{}}save(N+'box',b);save(NS+'box',{})}
-    conn={url,key,id,name};save('rc.conn',conn);
+    conn={url,key,id,name,...(conn?{}:{fresh:1})};save('rc.conn',conn);
     history.replaceState(null,'',location.pathname+(IOS&&!alone?linkOf(conn):''));location.reload();return}
   if(conn?.url!==url){rev=0;save(NS+'rev',0);for(const d in days)for(const i in days[d])box[i]=d;save(NS+'box',box)}
-  const was=conn&&conn.key!==key&&conn.url===url?conn.key:undefined;conn={...conn,url,key,id,name:name||conn?.name||''};if(was)conn.prev=was;synced=false;issue='';save('rc.conn',conn);draw();return sync()}
+  const was=conn&&conn.key!==key&&conn.url===url?conn.key:undefined;conn={...conn,url,key,id,name:name||conn?.name||'',...(conn?{}:{fresh:1})};if(was)conn.prev=was;synced=false;issue='';save('rc.conn',conn);draw();return sync()}
 // --- admin: the server checks the code; without it nothing here works
 
 async function api(o,url,key){const c=new AbortController,t=setTimeout(()=>c.abort(),40000);try{return await(await fetch(url||conn.url,{method:'POST',body:JSON.stringify({id:LID,...o,key:key||adm,adm:key||adm,dev,tok}),signal:c.signal})).json()}finally{clearTimeout(t)}}

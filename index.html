@@ -73,6 +73,7 @@ main.in{margin-top:-40px;position:relative}
 #quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#quick button{min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--act);font-weight:600;padding:4px 16px}#out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#out button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:17px;padding:8px}#xmsg{margin-top:10px}
 #file{padding:11px 14px}form.st{display:grid;gap:12px;margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600}summary::-webkit-details-marker{display:none}details[open] summary svg{transform:rotate(90deg)}
 #ok{display:flex;gap:12px;align-items:center;margin-bottom:14px}#ok svg{background:var(--soft);color:var(--act);border-radius:99px;width:44px;height:44px;padding:10px}
+#okc{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #tabs{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabs div{max-width:640px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 #tabs button{border:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;color:var(--mute);position:relative}
@@ -406,7 +407,7 @@ const shareText=async t=>{try{if(navigator.share)await navigator.share({text:t})
 $('rsend').onclick=()=>{const{boss,D,A,W}=repData();if(!A.length){toast('ഈ സമയത്ത് എൻട്രി ഇല്ല.');return}
   shareText(['*SNP Collection'+(place()?' - '+place():'')+'*',RP[rp]+' ('+(rp?dmy(D[D.length-1][0])+' - '+dmy(D[0][0]):dmy(today()))+')',...(boss||!names()[dev]?[]:[names()[dev]]),'ടോട്ടൽ: '+rs(sum(A)),'എൻട്രി: '+A.length,...(W.length?['',...W.map(([n,m])=>n+': '+rs(m))]:[]),...(rp&&D.length>1?['',...D.slice().reverse().map(([d,L])=>dmy(d)+': '+rs(sum(L)))]:[])].join('\n'))};
 // admin sign-in stays out of sight on connected phones: five quick taps on the location card bring it up
-let taps=[],door=false;$('okc').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<3000).concat(n);if(taps.length<5||adm)return;taps=[];door=true;admin();$('alog').querySelector('details').open=true;$('alog').scrollIntoView({block:'center'})};
+let taps=[],door=false;$('okc').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<6000).concat(n);if(taps.length<5||adm)return;taps=[];door=true;admin();$('alog').querySelector('details').open=true;$('alog').scrollIntoView({block:'center'})};
 $('brep').onclick=async()=>{const L=rowsOf(sel);if(!L.length){toast('ഈ ദിവസം എൻട്രി ഇല്ല.');return}
   const t=['*SNP Collection'+(place()?' - '+place():'')+'*',dmy(sel),'ടോട്ടൽ: '+rs(sum(L)),'എൻട്രി: '+L.length,...byWho(L).map(([n,m])=>n+': '+rs(m))].join('\n');
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('റിപ്പോർട്ട് കോപ്പി ആയി.')}}catch(e){if(e?.name!=='AbortError')toast('അയയ്ക്കാൻ പറ്റിയില്ല.')}};

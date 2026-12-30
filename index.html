@@ -102,6 +102,7 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <main class="in">
 <div class="pg" id="p1">
 <div id="old" hidden><span>ഇത് ഇന്നത്തെ തീയതിയല്ല</span><button id="today" class="btn">ഇന്ന്</button></div>
+<div id="unsent" role="alert" hidden style="background:#b3261e;color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px;font-weight:600;line-height:1.45"></div>
 <section id="join" class="card" style="margin-bottom:14px" hidden><h3>ഈ ആപ്പ് കണക്റ്റ് ആയിട്ടില്ല</h3>
 <p class="sub">നിങ്ങൾക്ക് കിട്ടിയ ലിങ്ക് ഇവിടെ ഒരിക്കൽ പേസ്റ്റ് ചെയ്താൽ മതി. എൻട്രികൾ തനിയെ വരും.</p>
 <input id="jl" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="ലിങ്ക് പേസ്റ്റ് ചെയ്യുക" aria-label="കണക്ഷൻ ലിങ്ക്" style="margin:12px 0 0"><button id="jb" type="button" class="btn pri wide" style="margin-top:10px">കോപ്പി ചെയ്ത ലിങ്ക് എടുക്കുക</button><p id="jm" role="status"></p></section>
@@ -261,7 +262,7 @@ const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalo
 // iPhone keeps a Home Screen app's storage apart from Safari's. Leave the connection where the new icon can pick it up once.
 const sure=(h,t,y,yes,no)=>{const w=$('sw');$('swh').textContent=h;$('swt').textContent=t;$('swy').textContent=y;w.returnValue='';w.onclose=()=>{w.returnValue==='yes'?yes():no?.()};w.showModal()};
 let handed='';function hand(){const v=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify([conn.url,conn.key,LID,place(),dev,tok])))));if(handed===v)return;handed=v;
-  document.cookie='snpc='+v+';path='+location.pathname+';max-age=86400;secure;samesite=strict';
+  document.cookie='snpc='+v+';path='+location.pathname+';max-age=604800;secure;samesite=strict';
   try{caches.open('snp-conn').then(c=>c.put('conn',new Response(v))).catch(()=>{})}catch{}}
 async function pick(){let v=/(?:^|; )snpc=([^;]+)/.exec(document.cookie)?.[1];
   if(!v)try{const c=await caches.match('conn',{cacheName:'snp-conn'});v=c&&await c.text()}catch{}
@@ -282,9 +283,14 @@ function inst(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;hideI=1;inst()});
 $('ibtn').onclick=async()=>{const a=ask;ask=null;try{await a.prompt();await a.userChoice}catch{}inst()};
 $('ix').onclick=()=>{hideI=1;save('rc.noinst',1);inst()};
-function state(){inst();const n=free().length,h=Object.keys(box).length-n,s=$('state');
+function state(){inst();unsent();const n=free().length,h=Object.keys(box).length-n,s=$('state');
   s.className=full||(conn&&(h||issue&&!n))?'e':!conn||n||!synced?'w':'';$('okc').hidden=!conn;$('okn').textContent=$('loc').textContent=place();
   s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':h?'ലോക്ക്: '+h+' എണ്ണം കയറിയില്ല':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
+// entries that exist only on this phone must be impossible to miss
+let waitT=0;
+function unsent(){const k=conn?Object.keys(box).length:Object.entries(days).reduce((n,[d,x])=>n+(d===ND?0:Object.keys(x).length),0),cut=!conn||issue==='ലിങ്ക് മാറിയിട്ടുണ്ട്';
+  waitT=k?waitT||Date.now():0;const show=k&&(cut||Date.now()-waitT>12e4);$('unsent').hidden=!show;
+  $('unsent').textContent=!show?'':cut?k+' എൻട്രി ഈ ഫോണിൽ മാത്രമാണ്. മറ്റാർക്കും കിട്ടിയിട്ടില്ല. ആപ്പ് ഡിലീറ്റ് ചെയ്യരുത്. താഴെ ലിങ്ക് പേസ്റ്റ് ചെയ്താൽ എല്ലാം തനിയെ കയറും.':k+' എൻട്രി ഇതുവരെ കയറിയിട്ടില്ല. നെറ്റ് ഓൺ ചെയ്ത് ആപ്പ് തുറന്നുവെക്കുക. ആപ്പ് ഡിലീറ്റ് ചെയ്യരുത്.'}
 let rp=0;const RP=['ഇന്ന്','കഴിഞ്ഞ 7 ദിവസം','ഈ മാസം'];
 function repData(){const t=today(),a=D8(t);a.setDate(a.getDate()-6);const from=[t,iso(a),t.slice(0,8)+'01'][rp],boss=!!adm||!!conn?.me?.h;
   const D=Object.keys(days).filter(d=>d>=from&&d<=t).sort().reverse().map(d=>[d,rowsOf(d).filter(r=>boss||r.i.endsWith('-'+dev))]).filter(([,L])=>L.length),A=D.flatMap(([,L])=>L);
@@ -298,7 +304,7 @@ function report(){if($('p3').hidden)return;const{boss,D,A,W}=repData();
 function draw(){
   report();
   $('t2').hidden=!may('xl');if($('t2').hidden&&!$('p2').hidden)tab(1);$('namec').style.display=conn&&synced&&conn.me&&!conn.me.n?'grid':'none';
-  const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();$('lockb').hidden=!locked(sel);$('add').classList.toggle('off',locked(sel));$('add').inert=locked(sel);const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
+  const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();$('lockb').hidden=!locked(sel);{const no=locked(sel)||!conn;$('add').classList.toggle('off',no);$('add').inert=no}const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
   const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
   const NM=names();$('list').replaceChildren(...S.map(r=>{
     const li=document.createElement('li'),b=document.createElement('button'),[w,a,s,m]=['span','b','small','b'].map(t=>document.createElement(t));

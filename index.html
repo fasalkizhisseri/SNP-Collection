@@ -129,7 +129,12 @@ dialog::backdrop{background:#04140db3}dialog form{display:grid;gap:14px}dialog i
 <p id="xmsg" class="sub" role="status"></p></section>
 </div>
 <div class="pg" id="p3" hidden>
-<section class="card" id="okc"><div id="ok" style="margin:0"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h3 id="okn"></h3><p class="sub">ഈ ലൊക്കേഷനിലെ എല്ലാ ഫോണിലും എൻട്രികൾ ഒരുപോലെ വരും.</p></div></div></section>
+<section class="card" id="okc"><div id="ok" style="margin:0"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h3 id="okn"></h3><p class="sub" id="oks"></p></div></div></section>
+<section class="card" id="repc"><h3 id="rt"></h3><div class="seg" id="rseg" style="grid-template-columns:repeat(3,1fr);margin-top:12px"><button>ഇന്ന്</button><button>7 ദിവസം</button><button>ഈ മാസം</button></div>
+<p id="rsum" class="num" style="font-size:32px;font-weight:800;line-height:1.2;margin-top:14px"></p><p id="rsub" class="sub"></p>
+<div id="rwho" hidden><h3 style="margin:16px 0 6px">ആര് എത്ര പിരിച്ചു</h3><ul id="rwl" class="lst num"></ul></div>
+<details id="rdd"><summary>ദിവസം തിരിച്ച്<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></summary><ul id="rdl" class="lst num"></ul></details>
+<button id="rsend" class="btn pri wide" style="margin-top:12px">റിപ്പോർട്ട് അയയ്ക്കുക</button></section>
 <section class="card" id="totc" hidden><div class="sh"><h3>എല്ലാ ലൊക്കേഷനും</h3><button id="trel" class="btn" style="width:auto;border-radius:12px">പുതുക്കുക</button></div><p id="tsum" class="num" style="font-size:32px;font-weight:800;line-height:1.2;margin-top:6px"></p><p id="tsub" class="sub"></p><ul id="tl" class="lst num" style="margin-top:10px"></ul></section>
 <section class="card" id="pplc" hidden><h3>ആളുകൾ</h3><p class="sub">പേരിൽ തൊട്ടാൽ ഹെഡ് ആക്കാനും എന്തൊക്കെ പറ്റണമെന്ന് തീരുമാനിക്കാനും പറ്റും.</p><ul id="people"></ul><p id="pmsg" class="sub" role="status"></p><button id="inv" class="btn pri wide" style="margin-top:12px">പുതിയ ആളെ ചേർക്കുക</button></section>
 <section class="card" id="mg" hidden><h3>പരിശോധന</h3><div class="menu"><button id="mlog" class="btn">തിരുത്തൽ രേഖ</button></div></section>
@@ -279,7 +284,18 @@ $('ix').onclick=()=>{hideI=1;save('rc.noinst',1);inst()};
 function state(){inst();const n=free().length,h=Object.keys(box).length-n,s=$('state');
   s.className=full||(conn&&(h||issue&&!n))?'e':!conn||n||!synced?'w':'';$('okc').hidden=!conn;$('okn').textContent=$('loc').textContent=place();
   s.textContent=full?'ഫോണിൽ സ്ഥലമില്ല! എക്സൽ എടുക്കുക':!conn?'ഈ ഫോണിൽ മാത്രം':issue||(n?n+' എണ്ണം അയയ്ക്കാനുണ്ട്':h?'ലോക്ക്: '+h+' എണ്ണം കയറിയില്ല':synced?'എല്ലാം സേവ് ആയി':'നോക്കുന്നു…')}
+let rp=0;const RP=['ഇന്ന്','കഴിഞ്ഞ 7 ദിവസം','ഈ മാസം'];
+function repData(){const t=today(),a=D8(t);a.setDate(a.getDate()-6);const from=[t,iso(a),t.slice(0,8)+'01'][rp],boss=!!adm||!!conn?.me?.h;
+  const D=Object.keys(days).filter(d=>d>=from&&d<=t).sort().reverse().map(d=>[d,rowsOf(d).filter(r=>boss||r.i.endsWith('-'+dev))]).filter(([,L])=>L.length),A=D.flatMap(([,L])=>L);
+  return{boss,D,A,W:boss?byWho(A):[]}}
+function report(){if($('p3').hidden)return;const{boss,D,A,W}=repData();
+  $('rt').textContent=boss?'കളക്ഷൻ റിപ്പോർട്ട്':'എന്റെ കളക്ഷൻ';[...$('rseg').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===rp));
+  $('rsum').textContent=rs(sum(A));$('rsub').textContent=A.length+' എൻട്രി'+(rp?' · '+D.length+' ദിവസം':'');
+  const row=(x,y,z)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=x;b.textContent=y;li.append(a,b);if(z){const c=document.createElement('small');c.textContent=z;li.append(c)}return li};
+  $('rwho').hidden=!W.length;$('rwl').replaceChildren(...W.map(([n,m])=>row(n,rs(m))));
+  $('rdd').hidden=!rp||!D.length;$('rdl').replaceChildren(...D.map(([d,L])=>row(dmy(d),rs(sum(L)),L.length+' എൻട്രി')))}
 function draw(){
+  report();
   $('t2').hidden=!may('xl');if($('t2').hidden&&!$('p2').hidden)tab(1);$('namec').style.display=conn&&synced&&conn.me&&!conn.me.n?'grid':'none';
   const L=rowsOf(sel);$('day').value=sel;const dd=D8(sel);$('dname').textContent=dd.getDate()+' '+MN(dd)+' '+dd.getFullYear();$('dsub').textContent=(sel===today()?'ഇന്ന് · ':'')+dd.toLocaleDateString('ml-IN',{weekday:'long'});$('total').textContent=rs(sum(L));$('count').textContent=L.length+' എൻട്രി';$('old').hidden=sel===today();$('lockb').hidden=!locked(sel);$('add').classList.toggle('off',locked(sel));$('add').inert=locked(sel);const W=byWho(L);$('who').hidden=!W.length;$('who').textContent=W.map(([n,m])=>n+' '+rs(m)).join('  ·  ');
   const q=digits($('find').value),F=(q?L.filter(r=>String(r.a).includes(q)):L).reverse(),S=showAll||q?F:F.slice(0,60);
@@ -370,8 +386,8 @@ async function sync(){
   }
   busy=false;draw();if(again)sync();
 }
-function tab(n){for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
-for(const i of[1,2,3])$('t'+i).onclick=()=>{tab(i);if(i===3){admin();getLocs();info();tots()}};
+function tab(n){door=false;for(const i of[1,2,3]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}document.body.classList.toggle('sub2',n!==1);scrollTo(0,0)}
+for(const i of[1,2,3])$('t'+i).onclick=()=>{tab(i);if(i===3){$('nm').value=names()[dev]||'';admin();report();getLocs();info();tots()}};
 const mgo=n=>{const d=D8(sel),t=today(),m=iso(new Date(d.getFullYear(),d.getMonth()+n,1));go(m.slice(0,7)===t.slice(0,7)?t:m)};
 $('mprev').onclick=()=>mgo(-1);$('mnext').onclick=()=>mgo(1);
 $('day').onclick=()=>{if(matchMedia('(pointer:fine)').matches)try{$('day').showPicker()}catch{}};
@@ -384,6 +400,12 @@ $('bdue').onclick=()=>{due();$('due').showModal()};$('s1').onclick=()=>{span=1;d
 $('bhis').onclick=()=>{$('hacc').value=digits($('acc').value).length===5?$('acc').value:'';his();$('his').showModal()};$('hx').onclick=()=>$('his').close();
 $('hacc').oninput=()=>{$('hacc').value=digits($('hacc').value).slice(0,5);his()};
 for(const i of['due','his'])$(i).onclick=e=>{if(e.target===$(i)){const b=$(i).getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)$(i).close()}};
+[...$('rseg').children].forEach((b,i)=>b.onclick=()=>{rp=i;report()});
+const shareText=async t=>{try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('റിപ്പോർട്ട് കോപ്പി ആയി.')}}catch(e){if(e?.name!=='AbortError')toast('അയയ്ക്കാൻ പറ്റിയില്ല.')}};
+$('rsend').onclick=()=>{const{boss,D,A,W}=repData();if(!A.length){toast('ഈ സമയത്ത് എൻട്രി ഇല്ല.');return}
+  shareText(['*SNP Collection'+(place()?' - '+place():'')+'*',RP[rp]+' ('+(rp?dmy(D[D.length-1][0])+' - '+dmy(D[0][0]):dmy(today()))+')',...(boss||!names()[dev]?[]:[names()[dev]]),'ടോട്ടൽ: '+rs(sum(A)),'എൻട്രി: '+A.length,...(W.length?['',...W.map(([n,m])=>n+': '+rs(m))]:[]),...(rp&&D.length>1?['',...D.slice().reverse().map(([d,L])=>dmy(d)+': '+rs(sum(L)))]:[])].join('\n'))};
+// admin sign-in stays out of sight on connected phones: five quick taps on the location card bring it up
+let taps=[],door=false;$('okc').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<3000).concat(n);if(taps.length<5||adm)return;taps=[];door=true;admin();$('alog').querySelector('details').open=true;$('alog').scrollIntoView({block:'center'})};
 $('brep').onclick=async()=>{const L=rowsOf(sel);if(!L.length){toast('ഈ ദിവസം എൻട്രി ഇല്ല.');return}
   const t=['*SNP Collection'+(place()?' - '+place():'')+'*',dmy(sel),'ടോട്ടൽ: '+rs(sum(L)),'എൻട്രി: '+L.length,...byWho(L).map(([n,m])=>n+': '+rs(m))].join('\n');
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('റിപ്പോർട്ട് കോപ്പി ആയി.')}}catch(e){if(e?.name!=='AbortError')toast('അയയ്ക്കാൻ പറ്റിയില്ല.')}};
@@ -444,7 +466,7 @@ const mine=o=>api({...o,id:LID},null,adm||conn.key);
 let teamKey='',folk=[],one=null,cl=null;
 async function send(l,say){const h=location.origin+location.pathname+linkOf(l);try{if(navigator.share)await navigator.share({url:h});else{await navigator.clipboard.writeText(h);say('ലിങ്ക് കോപ്പി ആയി.')}}catch{}}
 function admin(){
-  const A=!!adm&&!!conn;$('totc').hidden=$('locc').hidden=$('aout').hidden=!A;$('alog').hidden=A;$('aul').hidden=!!conn;$('impc').hidden=!can('imp');
+  const A=!!adm&&!!conn;$('totc').hidden=$('locc').hidden=$('aout').hidden=!A;$('alog').hidden=A||!!conn&&!door;$('oks').textContent=may('all')?'ഈ ലൊക്കേഷനിലെ എല്ലാവരുടെയും എൻട്രികൾ കാണാം.':'നിങ്ങൾ ചേർത്ത എൻട്രികൾ മാത്രം കാണാം.';$('aul').hidden=!!conn;$('impc').hidden=!can('imp');
   $('pplc').hidden=!can('people')&&!can('link');$('inv').hidden=!can('link');$('people').hidden=!can('people');$('mg').hidden=!can('log');
   if(!A)return;
   const me=locs.find(l=>l.id===LID);if(me&&conn.key!==me.key){conn.key=me.key;save('rc.conn',conn)}
